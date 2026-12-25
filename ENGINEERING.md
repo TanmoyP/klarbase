@@ -781,6 +781,7 @@ managed robots.txt must stay **off** or it overrides ours.
 | **Sky Atlas** | ✅ endless map mode (2026-11-19, §5b + §7): biomes, streamed chunks, shrines for every official/community/daily isle, solver-verified wild isles, beacons, atlas page + fast travel. Next: less samey wild motifs (pits read as "don't step there"), tree sway + phone pass on the map, a map that is itself a puzzle (gates opened by clears) | — |
 | **Guest Isles** | a credited shelf for invited puzzle designers | outreach |
 | **Accessibility** | colour-blind-safe arch/plate markers, reduced motion, screen-reader isle summary | — |
+| **DRIFT (next game, planning)** | a premium PC/Steam 2.5D action-platformer-adventure grown from Klarbase (Pip, sky isles, Klarbase rules as puzzle shrines) in Godot 4.8 — plan + sourced research in [`docs/next-game/`](docs/next-game/PLAN.md). Planning only: no code, a separate repo when it starts | founder answers to the 7 questions in PLAN §1 |
 
 **Depth proposal (2026-10-19):** [`docs/proposals/depth-and-weight.md`](docs/proposals/depth-and-weight.md) —
 difficulty audit (`tools/difficulty.mjs`), tiers Breeze → Mythic, Twist isles, Daily Isle, and
@@ -810,6 +811,15 @@ cozy hazards, no gore; gust vents; anonymous per-isle stats; staged execution).
 ## 13. Session Log
 
 > Newest first. Sessions (a)–(k) of 2026-08-19 are in `docs/archive/v1/ENGINEERING-v1.md`.
+
+### 2026-12-25 (ai) — Next-game plan: DRIFT (planning only)
+- **What:** a technical-director plan for a premium PC/Steam successor: [`docs/next-game/PLAN.md`](docs/next-game/PLAN.md)
+  (decisions, 7 blocking questions, data model, Godot architecture, asset/audio pipeline, M0 → M2 milestones with
+  done criteria, QA, risks) and [`docs/next-game/RESEARCH.md`](docs/next-game/RESEARCH.md) (sourced findings).
+- **How:** 4 research agents in parallel (engine/MCP/Steam rules · art & animation · design & feel · audio), then one synthesis pass.
+- **Klarbase itself is unchanged:** no code, rules, data model or infra touched. No Neon calls were made; the plan puts any
+  future telemetry in a *new* Neon project, never this one's production database.
+- **Open:** the founder's answers to PLAN §1; then a new repo and M0.
 
 ### 2026-11-19 (ah) — Integration: review fixes, local-DB route checks, PRs
 - **How this release was built:** an Opus plan, then six Sonnet agents in parallel worktrees (A repo · B comments ·

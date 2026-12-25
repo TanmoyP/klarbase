@@ -1,0 +1,213 @@
+# Next game — research notes (2026-12-25)
+
+> Evidence behind [`PLAN.md`](PLAN.md). Four research agents ran in parallel; this file keeps
+> their findings, compressed, with sources. **UNVERIFIED** = from secondary sources or search
+> snippets only (several vendor sites — godotengine.org, fmod.com, elevenlabs.io, suno.com — were
+> not reachable from the research sandbox). Re-check anything marked before you spend money on it.
+
+---
+
+## A. Engine, platform, MCP tooling
+
+### Engine versions (Dec 2026)
+| Engine | Current | Notes |
+|---|---|---|
+| **Godot** | **4.8-stable, 10 Dec 2026** ([gamedev.net](https://gamedev.net/news/7686-godot-engine-48-stable-released/)) | No LTS. Policy: a version is supported until the next one's first patch; 4.7 "supported", 4.6 security-only, ≤4.5 EOL ([release policy](https://docs.godotengine.org/en/4.8/about/release_policy.html)). 4.7.2 = 18 Aug 2026. C# needs .NET 10. |
+| **Unity** | **6.7 LTS, 9 Dec 2026** — last Unity 6; Unity 7 moves to CoreCLR ([Unity](https://discussions.unity.com/t/unity-6-7-lts-is-now-available/1743329)) | Personal free < $200k revenue; Runtime Fee cancelled Sep 2024 ([Unity](https://unity.com/blog/unity-is-canceling-the-runtime-fee)). |
+| **Unreal** | **5.9, 10 Dec 2026** — last major UE5 ([80.lv](https://80.lv/articles/unreal-engine-5-9-is-here-with-ai-tools-browser-builds-new-license)) | 5.8 existed (Jun 2026). 5% royalty over $1M lifetime gross ([license](https://www.unrealengine.com/en-US/license)). |
+
+### Fit facts that decided the engine
+- Godot is MIT, no fees. Web export = WebGL2 via the **Compatibility** renderer only; single-threaded
+  web export is default since 4.3 (no SharedArrayBuffer needed) ([docs](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_web.html)).
+- **C# still cannot export to web in Godot 4.8** ([docs](https://docs.godotengine.org/en/4.8/getting_started/step_by_step/scripting_languages.html)) → typed GDScript keeps the web door open.
+- Godot ≥ 4.5 uses **SDL3** for gamepads on Windows/macOS/Linux ([4.5 beta 2](https://godotengine.org/article/dev-snapshot-godot-4-5-beta-2/)).
+- **GodotSteam** 4.24 / Steamworks SDK 1.65, GDExtension build for 4.4+ ([releases](https://github.com/GodotSteam/GodotSteam/releases)).
+- `TileMap` deprecated since 4.3 → `TileMapLayer`.
+- Spine runtime for Godot is built per 4.x version; runtime major.minor must match the Spine editor ([forum](https://esotericsoftware.com/forum/d/25218-runtimes-support-for-godot-42)). Spine Essential $69 / Pro $379 (UNVERIFIED).
+- Web stack on Steam: Electron + steamworks.js is the documented route; Tauri/WebView2 overlay reportedly doesn't attach (anecdotal).
+
+### MCP servers / AI tools an agent can drive
+| Tool | What | License / cost | Verdict |
+|---|---|---|---|
+| [Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp) | launch editor, run project, read debug output (~14 tools) | MIT, free, ~7k★, last push Apr 2026 | **Adopt** (pin 0.1.1) |
+| [hybridindie/godot-mcp](https://github.com/hybridindie/godot-mcp) | drives a live 4.4–4.8 editor (~208 tools claimed) | license UNVERIFIED | Review code first |
+| Godot MCP Pro ($15), GDAI MCP ($19) | editor control | closed-source servers | Avoid (full editor access, unreadable) |
+| [CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp) / Unity CLI `unity mcp` | Unity editor control | free | n/a (not Unity) |
+| Epic native MCP (UE 5.8+ experimental) | Unreal editor | — | n/a; users report dropped connections |
+| [ahujasid/blender-mcp](https://github.com/ahujasid/blender-mcp) | Blender scene ops | ~33k★; `execute_blender_code` runs arbitrary Python; **two 2026 CVEs** ([CVE-2026-10661](https://nvd.nist.gov/vuln/detail/CVE-2026-10661), [CVE-2026-10688](https://osv.dev/vulnerability/CVE-2026-10688)) | Only in a throwaway VM, never on the dev machine |
+| [elevenlabs/elevenlabs-mcp](https://github.com/elevenlabs/elevenlabs-mcp) | SFX + TTS (music support varies) | MIT code, paid credits | Placeholder SFX/voice; disclose if shipped |
+| [meshy-dev/meshy-mcp-server](https://github.com/meshy-dev/meshy-mcp-server) | text/image→3D, rig (5 cr), animate (3 cr/action) | API needs Pro plan ([pricing](https://docs.meshy.ai/api/pricing)) | Props/greybox stand-ins only |
+| PixelLab MCP | pixel characters, Wang tilesets | API credits | Avoid — pixel output doesn't match a hand-drawn look |
+| Higgsfield MCP (mcp.higgsfield.ai) | video/image gen | paid credits; commercial terms UNVERIFIED | Concept/trailer mood only |
+| Aseprite MCPs (willibrandon, diivi) | sprite editing | MIT / early | Not needed for this pipeline |
+| Spine / LDtk / Tiled MCPs | — | none mature | — |
+
+**Security:** any MCP that controls a live editor can run arbitrary code; web text or downloaded
+assets can prompt-inject the agent. Keep API keys in env vars with spending caps; pin versions.
+
+### Steam rules
+- **AI disclosure** rewritten 16–17 Jan 2026: covers content players **see or hear**; dev tools
+  (coding assistants) are not covered. Pre-generated AI art/SFX/music/voice/text must be described;
+  live-generated needs guardrails; disclosure shows on the store page ([PC Gamer](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/), [VGC](https://videogameschronicle.com/news/valve-has-significantly-rewritten-steams-rules-for-how-developers-much-disclose-ai-use)).
+- **Next Fest:** June 2027 edition 14–21 Jun 2027, registration closes 25 Apr 2027 ([presskit.gg](https://presskit.gg/field-guides/next-fest-scheduling-registration)). One Next Fest per game; needs a public store page + demo (third-party guides, UNVERIFIED with Valve).
+- **Steam Deck Verified** ([Valve](https://partner.steamgames.com/doc/steamdeck/compat)): text ≥ 9 px at 1280×800 (12 px recommended); 1280×800 or 1280×720; prompts must match the active device (no KB/M glyphs while a pad is active); default controller config reaches all content; 30 fps by default.
+
+---
+
+## B. Art & animation pipeline
+
+### `dxu/wobble-fx` — it is a water-shader lab, not a "wobble"/line-boil effect
+- Three.js + GLSL (WebGL2) breakdown of **realistic water**: absorption, Fresnel, refraction, Voronoi
+  caustics, ripples, foam, spray. MIT, © 2026 dxu. 57★, 7 commits (23–25 Dec 2026), renamed from
+  `water-shader-lab` ([repo](https://github.com/dxu/wobble-fx), [LICENSE](https://raw.githubusercontent.com/dxu/wobble-fx/main/LICENSE)).
+- Sim: 481×481 height grid, two 1/120 s substeps per frame, `k=(c·dt/dx)²≈0.43`, 9-point Laplacian,
+  damping 0.9925/step, crest clamp `h/(1+2.8|h|)` ([waves.js](https://raw.githubusercontent.com/dxu/wobble-fx/main/realistic-water/docs/waves.js)).
+- **Use in our game:** port the idea to a 1-D spring-column water surface for side-view water rooms
+  + screen-texture refraction + caustics on the background layer. Useful for water levels only.
+- **Line boil** (what gives the hand-drawn wobble) is a different, standard technique: `t = floor(TIME*boil_fps)`
+  at 8–12 fps → offset UVs/vertices by blue-noise × 1–2 px. Examples: godotshaders.com
+  [Squigglevision](https://godotshaders.com/shader/squigglevision/), [Noise Offset (Wiggle)](https://godotshaders.com/shader/noise-offset-wiggle/).
+
+### How acclaimed games get fluid animation
+| Game | Pipeline | Numbers |
+|---|---|---|
+| Cuphead | hand-drawn frame-by-frame | 24 fps "on ones" in a 60 fps game |
+| Dead Cells | 3D model (3ds Max) → rendered sprites + normal maps; 1 person did models + anim ([80.lv](https://80.lv/articles/interview-with-the-developers-of-dead-cells)) | key poses first, fewest frames possible |
+| Ori | 3D animated → sprite frames, baked fur/fluid sims; painted 2.5D parallax ([GDC 2015](https://gdcvault.com/play/1021791/Animation-Bootcamp-The-Animation-Process)) | most anims 30 fps; locomotion transitions 120 fps |
+| Hollow Knight | frame-by-frame in Photoshop | nail swing 0.35 s, 0.41 s cooldown; turn/dash cancels recovery |
+| Rayman Legends (UbiArt) | bones on scanned art (proprietary) | 60 fps 1080p |
+| Hades | 3D modelled/animated → rendered to thousands of frames | — |
+| Celeste | pixel frames + squash/stretch in code ([Player.cs](https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs)) | see §C |
+| Sea of Stars / Eastward | custom lighting on pixel art (normal/bump maps) | 1 engineer on lighting for 5 years (SoS) |
+- **Hit-stop:** 50–100 ms normal hits, ~15 frames heavy; grounded shake horizontal, airborne vertical (Sakurai).
+- **Reusable techniques:** keys first, in-betweens last · squash/stretch in code · hit-stop + directional
+  shake · turn/dash cancels attack recovery · secondary motion (scarf/cape) as spring bones, not hand-keyed ·
+  normal maps so 2D reacts to light.
+
+### Animation / 3D sources (licence for a commercial game)
+| Source | Terms | Cost |
+|---|---|---|
+| Mixamo | free, royalty-free in games; no redistribution of raw files, no ML training ([FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)) | free |
+| Quaternius Universal Animation Library 1 + 2 | **CC0**, 120+ / 130+ clips, tested in Godot ([UAL1](https://quaternius.com/packs/universalanimationlibrary.html)) | free (sources paid) |
+| Kenney | CC0 | free |
+| Meshy | free tier outputs **CC BY 4.0** (attribution); paid = private licence; rig + animate | ~$16–20/mo (UNVERIFIED) |
+| Cascadeur | free = non-commercial; Indie (< $100k/yr) adds FBX export | ~$8–19/mo |
+| Rokoko Vision | single-camera video mocap free; dual-cam $240/yr | free |
+| Spine | Essential $69 (no meshes), Pro ~$379; Enterprise > $500k/yr | one-time |
+| Godot Skeleton2D | built in | free |
+- **Better yet cheaper:** Blender + Quaternius CC0 (base) + Mixamo (blocking) + Rokoko Vision (own
+  reference moves) + Cascadeur Indie (polish, ~$8/mo). Meshy only for props.
+
+### Higgsfield
+- Aggregator of third-party video models (Kling, Sora 2, Veo 3.1, Seedance, WAN) + in-house image models
+  (Soul 2.0, Soul ID). Free tier has no commercial rights; takes a perpetual licence to train on/market
+  users' inputs and outputs ([Startup Fortune](https://startupfortune.com/higgsfield-ai-tells-creators-they-own-their-videos-but-quietly-claims-a-perpetual-worldwide-license-to-train-on-them/)).
+- 2025–26 controversies: offensive promo videos, a "we ended 20+ creative jobs" post ([The Register](https://www.theregister.com/2026/02/06/higgsfield_ai_job_loss/)), billing disputes.
+- Video models don't produce frame-consistent, loopable, fixed-camera, transparent sprite frames.
+- **Verdict: not for in-game assets.** Private mood boards / pitch-trailer experiments at most.
+- Alternatives are mostly pixel-art tools (PixelLab, Retro Diffusion) — wrong look. Open models: FLUX.1
+  schnell Apache-2.0; FLUX.1 dev non-commercial; SDXL commercial OK.
+
+### Player reaction to AI art (2025–26)
+- Indie Game Awards pulled Clair Obscur's awards (Dec 2025) over AI placeholder textures ([PC Gamer](https://www.pcgamer.com/games/rpg/indie-game-awards-pulls-two-awards-from-clair-obscur-over-generative-ai-use-we-have-a-hard-stance-against-gen-ai-in-videogames)).
+- Black Ops 7 AI-looking calling cards → refunds; Arc Raiders re-recording AI voice lines with actors.
+- For a hand-drawn indie whose art *is* the pitch, this risk is highest.
+
+### Commission rates (for scale)
+- Pixel sprite ~$75, animated cycle ~$120, full sheet ~$350 ([Snorpixel](https://snorpixel.com/commissions/)); Steam capsule $400–600 (Fiverr). HD hand-drawn paintover pass for a hero: ~$3–8k (estimate, UNVERIFIED).
+
+---
+
+## C. Design: feel numbers, references, camera, progression, runs, bosses
+
+### Celeste feel constants (exact — [Player.cs](https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs), 60 fps)
+| Constant | Value | Ratio / note |
+|---|---|---|
+| Coyote (`JumpGraceTime`) | 0.10 s (6 f) | |
+| Jump buffer | in Input.cs (not open-sourced); ~0.08 s UNVERIFIED | Tarodev controller uses 0.2 s |
+| Jump | −105 px/s + 40 px/s horizontal boost; `VarJumpTime` 0.2 s holds speed while held | full jump ≈ 28 px ≈ 3.5 tiles, apex ≈ 0.36 s |
+| Half-gravity apex | gravity ×0.5 while \|vy\| < 40 px/s and jump held | 40/105 ≈ 0.38 of jump speed |
+| Gravity / MaxFall / FastMaxFall | 900 px/s² / 160 / 240 px/s | fall cap ≈ 1.8× run; fast-fall ≈ 2.7× run |
+| MaxRun / RunAccel | 90 px/s / 1000 px/s² | 0→max ≈ 0.09 s; air ×0.65; over-max decays only 400 px/s² (keeps dash momentum) |
+| Corner correction | 4 px (jumps and dashes) | ≈ half of the 8 px hitbox |
+| Wall jump | 3 px reach; `WallJumpForceTime` 0.16 s; 130 px/s | wall slide eases fall 160 → 20 px/s over 1.2 s |
+| Dash | 240 px/s for 0.15 s, ends at 160; cooldown 0.2 s; freeze 0.05 s | |
+| Freeze on bumper | 0.1 s | |
+| Camera | `pos += (target−pos)·(1−0.01^dt)` | closes 99% per second |
+- **Tarodev Ultimate 2D Controller** ([ScriptableStats.cs](https://raw.githubusercontent.com/Matthew-J-Spencer/Ultimate-2D-Controller/main/Scripts/ScriptableStats.cs)): coyote 0.15 s, buffer 0.2 s, early jump release = gravity ×3, stick dead zones 0.1 / 0.3.
+- **Jump design maths** (Pittman, "Building a Better Jump"): g = 2h/t², v₀ = 2h/t; heavier gravity after apex.
+- **Hit-stop:** Celeste dash 3 f, bumper 6 f; SFV light/medium/heavy 8/12/16 f ([Capcom](https://game.capcom.com/cfn/sfv/column/131545?lang=en)); Sakurai: scales with damage, hard cap, victim shakes more. Recommended: 2–3 f light, 5–6 heavy, 8–12 kill/parry, 20–30 + slow-mo on boss phase break.
+- **Shake:** Eiserloh trauma model (shake = trauma², Perlin), decay 0.5/s, max 10° / 20 px, +0.4 per hit ([GDC](https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing)). Rec: decay 1–1.5/s in combat.
+
+### What to borrow / avoid
+- **Astro Bot:** one delight mechanic per level; planets over open world "for control over variety" ([GamesRadar](https://gamesradar.com/games/platformer/astro-bot-almost-went-open-world-but-opted-for-80-planets-instead-because-that-led-to-the-most-control-over-the-games-variety)); main path easy, side pockets harder; Asobi rule: every gadget needs ≥ 3 strong uses; cut complexity. **Avoid** for a solo dev: a brand-new mechanic every level — aim for one every 2–3 isles.
+- **Nintendo four-step:** introduce → develop → twist → conclude ([Engadget](https://www.engadget.com/2015/03/17/super-mario-3d-world-design/)).
+- **Ratchet & Clank: Rift Apart:** weapons level by use to Lv5 (Omega to 10); bolts buy, raritanium upgrades; each weapon has a trigger personality. **Avoid** a 20-weapon roster — ship 6–8.
+- **Super Mario Bros. Wonder:** every course fun with and without its Wonder twist; 2,000+ sticky-note ideas; badges one per course (24 total). **Avoid** twists that linger.
+- **Hollow Knight / Silksong:** charm notches 3 → 11; Silksong's 7 crests reshape the moveset; camera stalls on hit so mistakes register. **Avoid** long boss run-backs.
+- **Ori:** abilities serve combat and traversal; escapes as set-piece "bosses". **Avoid** long escapes without checkpoints (Ginso Tree).
+- **Dead Cells:** handmade rooms placed on a designed graph, "the algorithm in the most limited way possible" ([Game Developer](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-)); permanent runes open routes; 30–40 hidden fairness tricks.
+- **Hades:** "every run counts"; Mirror talents swap freely. **Avoid** its dialogue scale (21,020 voice lines / 305k words).
+- **Rayman Legends:** build the level to an existing track first, then compose.
+- **Outer Wilds:** knowledge as progression → optional lore "knowledge keys" that shorten later runs.
+
+### Camera ([Keren, "Scroll Back"](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers))
+- Camera-window, platform-snapping (vertical moves on landing), dual-forward-focus (look-ahead flips after a backtrack threshold), position-snapping, cue/region focus, zoom.
+- GMTK: slow damping cancels look-ahead; vertical lurches cause nausea and missed jumps.
+- Rec: dead zone ±8% width; look-ahead 20–25% width, flip after ~1.5 tiles of backtrack; follow immediately when falling below the window, biased to show more below; boss arenas locked and zoomed to fit; spectacle pull-out 1.2–1.5×.
+
+### Progression
+- Patterns: world-gated keys · point trees (Ori 1–3 points/ability) · upgrade-by-use (R&C) · run boons (Hades) · loadout slots (charms / crests / badges).
+- Bloat = dozens of +2–5% nodes; never lock basic moves behind a tree (GMTK on Mirror's Edge Catalyst).
+- Rec: ≤ 20 nodes, each changing a verb; free respec; puzzle rooms use a fixed "puzzle kit" moveset so a solver/replay can verify them.
+
+### Runs and story
+- Hades bosses at chambers 14 / 24 / 36; Brotato ≈ 17.5 min over 20 waves; Dead Cells one biome per depth.
+- Rec 15-min run: Act 1 and 2 = 4 rooms × ~50 s + 1 puzzle room + mini-boss (~5 min each); Act 3 = 3 rooms + puzzle + boss 2–2.5 min; reward choice after every room.
+- Hub dialogue: condition-tagged lines (requires, priority, play-once), 2–4 new lines per run.
+
+### Bosses
+- Keren "Boss Up": a boss evaluates and breaks acquired skills. Mike Stout: 8 beats. Cuphead built fights before art, with few frames per attack. Psychonauts 2: modular maneuvers. Hades "Extreme Measures" remixes bosses cheaply.
+- Telegraphs (practitioner guidance): 0.4–0.8 s; 450–650 ms low-punish up to 900 ms+ high-punish; human reaction ≈ 250 ms.
+- Rec: 3 phases at 66% / 33%; 3–4 attacks per phase, +1 new per phase; phase-1 telegraphs 0.7–0.9 s, floor 0.35 s; punish 1–1.5 s after big attacks; run bosses 90–150 s; damage through arena puzzle pieces.
+
+---
+
+## D. Audio
+
+### Adaptive music patterns
+- **Vertical layering** (stems in sync, volume follows intensity): Spyder/Sackboy (Winifred Phillips, GDC 2021, [src](https://www.gamedeveloper.com/game-platforms/pure-vertical-layering-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-)); LittleBigPlanet requires every interactive track in vertical layers.
+- **Horizontal re-sequencing** for boss intensity (Mario Odyssey talk, [src](https://www.gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-)).
+- **Celeste** (Lena Raine; FMOD by Power Up Audio) — the full Celeste FMOD project is public for study ([fmod.com](https://fmod.com/docs/studio/appendix-a-celeste.html)).
+- **Hades** (Darren Korb, FMOD): boss music = intro → loop → phase section, switched as sections, not by muting stems ([src](https://sgg-modding.github.io/Hades2ModWiki/docs/creating-mods/audio/adding-multitrack-music)).
+- **Ori WotW** (Gareth Coker): vertical layering + ~15 min continuous multi-cue escape music ([src](https://mcvuk.com/development-news/the-sounds-of-gareth-coker/)).
+- **Hollow Knight** (Christopher Larkin): area themes re-use motifs with added layers; some areas deliberately silent.
+- **Rayman Legends** music levels: dedicated music-to-level-design sync system.
+
+### Native vs middleware
+- **Godot native (4.3+)**: `AudioStreamInteractive` (clip transition table: now / next beat / next bar / end, filler clips, hold-previous), `AudioStreamSynchronized` (≤ 32 synced sub-streams, per-stream dB — stems), `AudioStreamPlaylist`, `AudioStreamRandomizer` (pitch/volume random, no-repeat) ([docs](https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html)).
+- **FMOD**: Indie tier free/$2k per title under $600k budget ([fmod.com](https://fmod.com/studio)); revenue cap partly UNVERIFIED. Godot plugin `utopia-rise/fmod-gdextension` 6.1.0 targets Godot 4.5 — trails the engine.
+- **Wwise**: free < $250k budget; Godot integration targets 4.3 / Wwise 2024.1; no web export.
+- → **Godot native.** Add FMOD only if a hired composer insists.
+
+### Score: cost & options
+- Commissioned indie composer: ~$407/finished minute median, ~$618 mean (GameSoundCon 2025 survey, [src](https://www.gamesoundcon.com/post/gamesoundcon-game-audio-industry-survey-2025); indie figures partly UNVERIFIED). 40 min ≈ $16k–25k. Non-exclusive licence (composer keeps OST rights) usually lowers fees.
+- DIY: REAPER $60 (≤ $20k/yr revenue licence), BBC SO Discover and Spitfire LABS free.
+- CC0 placeholders: Kenney Music Jingles (85 files).
+
+### AI music / SFX (late 2026)
+| Tool | Status | Verdict |
+|---|---|---|
+| Suno | Warner deal Nov 2025; v6 Sep 2026; users "generally not owners"; UMG + Sony re-sued Sep 2026 | **Don't ship** |
+| Udio | downloads disabled after 2025 settlements | **Not usable** |
+| ElevenLabs Music | licensed (Merlin/Kobalt); game tiers by revenue — read terms | Conditional |
+| ElevenLabs SFX | paid plans commercial, no attribution | OK for SFX (disclose) |
+| Stable Audio 3.0 (May 2026) | trained on licensed data (company claim); open weights; own outputs; free < $1M revenue | Safest AI option |
+| ACE-Step 1.5 | licence unclear, training data undisclosed | Risky |
+| AIVA | Pro transfers copyright | OK on Pro |
+- US Copyright Office: prompt-only output isn't copyrightable ([src](https://copyright.gov/newsnet/2025/1060.html)) — an AI score can't be protected.
+
+### SFX & voice
+- Freesound: CC0/CC-BY only, never NC. Sonniss GDC 2026 bundle free (check its licence PDF). Kenney CC0 audio. ChipTone output CC0.
+- Celeste-style voice blips: one looping event per character, emotion picks a section ([src](https://www.thegamer.com/celeste-sound-designer-reveals-how-the-games-dialogue-audio-was-created/)).
+- SAG-AFTRA 2025 Interactive Media Agreement: AI replicas need consent + specific description; tiered indie agreement starts at $250k budget.
