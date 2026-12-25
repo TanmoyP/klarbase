@@ -1,7 +1,7 @@
 // make-teaser.mjs — render the DRIFT concept teaser: teaser.html frame by frame (Playwright),
 // a procedural score (score.py), muxed with ffmpeg into teaser.mp4 plus poster.jpg.
 // Run:  node docs/next-game/visual/make-teaser.mjs            (full render, ~42 s at 24 fps)
-//       node docs/next-game/visual/make-teaser.mjs --stills 2,9,12,15,27,34,39 <dir>
+//       node docs/next-game/visual/make-teaser.mjs --stills 2,8,10.2,15,25,30,34,39.5 <dir>
 // Needs Chromium + Playwright, python3 with numpy, and ffmpeg with libx264. Outputs are not committed.
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
@@ -41,7 +41,7 @@ if (args[0] === '--stills') {
   }
   ff.stdin.end();
   await new Promise((res, rej) => ff.on('close', c => (c ? rej(new Error('ffmpeg exit ' + c)) : res())));
-  await frame(38.6, { path: join(here, 'poster.jpg'), type: 'jpeg', quality: 88 });
+  await frame(39.5, { path: join(here, 'poster.jpg'), type: 'jpeg', quality: 88 });
   console.log('wrote', mp4, 'and poster.jpg');
 }
 if (errors.length) { console.error('page errors:', errors); process.exitCode = 1; }

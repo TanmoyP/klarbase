@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <title>DRIFT concept teaser (renderer)</title>
 <!-- Frame renderer for the concept teaser. make-teaser.mjs calls window.renderAt(t) for every frame and
-     captures it; open this page directly and it plays in real time. Drawn in code: not final art. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+     captures it; open this page directly and it plays in real time. Drawn in code: not final art.
+     Cut to score.py at 120 bpm (a beat is 0.5 s): every Ignite and title slam lands on a hit. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
 <style>
 html,body{margin:0;background:#000;overflow:hidden}
 #v{display:block;width:100vw;height:56.25vw;max-height:100vh}
-.cap{font-family:Fredoka,Nunito,sans-serif;font-weight:600;fill:#fffaf2;paint-order:stroke;stroke:#1a1330;stroke-width:9px;stroke-linejoin:round}
-.sub{font-family:Nunito,sans-serif;font-weight:700;fill:#fffaf2;paint-order:stroke;stroke:#1a1330;stroke-width:6px;stroke-linejoin:round}
+.cap{font-family:"Lilita One",Nunito,sans-serif;fill:#fff8ee;paint-order:stroke;stroke:#12081f;stroke-width:12px;stroke-linejoin:round}
+.sub{font-family:Nunito,sans-serif;font-weight:800;fill:#fff8ee;paint-order:stroke;stroke:#12081f;stroke-width:7px;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -20,103 +21,143 @@ html,body{margin:0;background:#000;overflow:hidden}
 <script>
 {
 const A = window.DRIFT_ART, D = window.DRIFT_DATA;
-document.head.insertAdjacentHTML('beforeend', '<style>' + A.ART_CSS + '</style>');
 const V = document.getElementById('v');
-const DUR = 42, FPS_BOIL = 8;
+const DUR = 42;
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const seg = (t, a, b) => sm((t - a) / (b - a));
-const cache = {};
-const scene = (id, uid, lit) => cache[uid] ??= A.scene(id, { uid, lit });
-// keep the view inside the 1600×900 board, so no black edges show when the camera moves
-const cam = (inner, cx, cy, k) => (k = Math.max(1, k), cx = cl(cx, 800 / k, 1600 - 800 / k), cy = cl(cy, 450 / k, 900 - 450 / k), `<g transform="translate(800 450) scale(${k.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})">${inner}</g>`);
-const cap = (txt, y = 790, size = 58, op = 1) => op <= 0 ? '' : `<text class="cap" x="800" y="${y}" text-anchor="middle" font-size="${size}" opacity="${op.toFixed(3)}">${txt}</text>`;
-const lower = (a, b, op) => op <= 0 ? '' : `<g opacity="${op.toFixed(3)}"><text class="sub" x="70" y="800" font-size="30">${a}</text><text class="cap" x="70" y="852" font-size="48">${b}</text></g>`;
-const fade = (op, col = '#000') => op <= 0 ? '' : `<rect width="1600" height="900" fill="${col}" opacity="${cl(op).toFixed(3)}"/>`;
-const flood = (id, x, y, r) => `<defs><clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${Math.max(0, r).toFixed(1)}"/></clipPath></defs>`;
-
-/* where Pip stands in each chapter board (the flood starts at its feet) */
-const PIP = { prologue: [560, 700], rootshelf: [430, 690], saltglass: [520, 720], thunderspire: [1170, 760], lanternquay: [470, 700], hush: [420, 730] };
-const MONT = ['rootshelf', 'saltglass', 'thunderspire', 'lanternquay', 'hush'];
-const M0 = 13.5, MS = 2.4;
-const TIERS = [['driftwood', []], ['steel', ['ember']], ['platinum', ['frost', 'sunder']], ['lanternglass', ['storm', 'pierce', 'echo']]];
+const f2 = x => x.toFixed(2);
 const kinds = Object.fromEntries(D.powers.map(p => [p.id, p.kind]));
 
+// beacon (b) and Pip (p) spots on each 1600×900 board, read once from the art itself
+const POS = {};
+for (const id of ['prologue', 'rootshelf', 'saltglass', 'thunderspire', 'lanternquay', 'paleheart']) {
+  const m = A.scene(id, { uid: 'q', state: 'pale' }).match(/data-bx="([\d.-]+)" data-by="([\d.-]+)" data-px="([\d.-]+)" data-py="([\d.-]+)"/).slice(1).map(Number);
+  POS[id] = { b: [m[0], m[1]], p: [m[2], m[3]] };
+}
+
+// keep the view inside the board, so no black edges show when the camera moves; sh = shake in px
+const cam = (inner, cx, cy, k, sh = 0, t = 0) => {
+  k = Math.max(1, k) * (1 + sh / 400); // overscan while shaking, so edges never show
+  cx = cl(cx, 800 / k, 1600 - 800 / k); cy = cl(cy, 450 / k, 900 - 450 / k);
+  const dx = sh * Math.sin(t * 91), dy = sh * Math.cos(t * 73);
+  return `<g transform="translate(${f2(800 + dx)} ${f2(450 + dy)}) scale(${k.toFixed(4)}) translate(${f2(-cx)} ${f2(-cy)})">${inner}</g>`;
+};
+// the board plus its particle overlay (embers when lit, snow when frozen)
+const board = (id, uid, state, t, blast) => A.scene(id, { uid, state, blast, t }) + `<g style="mix-blend-mode:screen">${A.sparks(id, { state, t, blast })}</g>`;
+const fade = (op, col = '#000') => op <= 0 ? '' : `<rect x="-50" y="-50" width="1700" height="1000" fill="${col}" opacity="${f2(cl(op))}"/>`;
+// a caption; hot words go in {braces} and burn in the fire gradient
+const cap = (txt, y, size, op) => op <= 0 ? '' :
+  `<text class="cap" x="800" y="${y}" text-anchor="middle" font-size="${size}" opacity="${f2(cl(op))}">${txt.replace(/\{(.+?)\}/g, '<tspan fill="url(#fireT)">$1</tspan>')}</text>`;
+const pulse = (t, a, b) => seg(t, a, a + 0.35) - seg(t, b - 0.35, b);
+// a slam: the word lands big and settles in 0.18 s
+const slam = (txt, t, t0, t1, y, size) => {
+  if (t < t0 || t > t1) return '';
+  const k = 1 + 0.45 * Math.pow(1 - cl((t - t0) / 0.18), 3), op = cl((t - t0) / 0.06) - seg(t, t1 - 0.3, t1);
+  return `<g transform="translate(800 ${y}) scale(${k.toFixed(4)})" opacity="${f2(op)}"><text class="cap" x="0" y="0" text-anchor="middle" font-size="${size}" letter-spacing="6" style="fill:url(#fireT)" stroke-width="16">${txt}</text></g>`;
+};
+const flames = (t, x0, x1, y, h) => {
+  let s = '';
+  for (let i = 0; i <= 16; i++) {
+    const x = lerp(x0, x1, i / 16), hh = h * (0.55 + 0.45 * Math.abs(Math.sin(t * 5.3 + i * 1.7))) * (0.7 + 0.3 * Math.sin(i * 2.3) ** 2), w = 26 + (i % 3) * 8, sway = Math.sin(t * 4 + i) * 10;
+    s += `<path d="M${f2(x - w)} ${y}Q${f2(x - w * 0.6)} ${f2(y - hh * 0.55)} ${f2(x + sway)} ${f2(y - hh)}Q${f2(x + w * 0.6)} ${f2(y - hh * 0.5)} ${f2(x + w)} ${y}Z" fill="url(#flameG)" opacity="0.92"/>`;
+  }
+  return s;
+};
+const DEFS = `<defs>
+ <linearGradient id="fireT" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2e00"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffe680"/></linearGradient>
+ <linearGradient id="flameG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d00"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient>
+ <radialGradient id="forgeBg" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#7a1e2e"/><stop offset=".55" stop-color="#2a0b3a"/><stop offset="1" stop-color="#08030f"/></radialGradient>
+ <radialGradient id="ember" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c0"/><stop offset=".35" stop-color="#ff7a1a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2e00" stop-opacity="0"/></radialGradient>
+ <filter id="tglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>`;
+
+/* the montage: three middle isles, each frozen for a beat, then an Ignite and its boss */
+const MONT = [['saltglass', 'GLASSWYRM', 'Saltglass'], ['thunderspire', 'STORMHORN', 'Thunderspire'], ['lanternquay', 'LAMPJAW', 'Lantern Quay']];
+const FORGE = [['driftwood', [], 1, 'Driftwood'], ['steel', ['ember'], 1, 'Steel · Ember'], ['platinum', ['frost', 'sunder'], 2, 'Platinum · Frost + Sunder'], ['lanternglass', ['storm', 'pierce', 'echo'], 3, 'Lanternglass · Storm → Thunderhead']];
+const BLAST = 1.5; // seconds an Ignite takes
+
 function renderAt(t) {
-  let h = '';
-  if (t < 10.5) {
-    // 1. a pencil sketch draws in, 2. it inks, then the Hush paints it in night colours, 3. push in on Pip
-    const k = t < 7 ? lerp(1, 1.08, seg(t, 0, 7)) : lerp(1.08, 1.9, seg(t, 7, 10.3));
-    const cx = lerp(800, 560, seg(t, 6.5, 10.3)), cy = lerp(450, 620, seg(t, 6.5, 10.3));
-    const wipe = seg(t, 0.2, 3.2) * 1700;
-    let inner = `<defs><clipPath id="wp"><rect x="-50" y="0" width="${wipe.toFixed(1)}" height="900"/></clipPath></defs>`;
-    inner += `<rect width="1600" height="900" fill="#f4f1ea"/>`;
-    inner += `<g class="m-sketch" clip-path="url(#wp)">${scene('prologue', 'p1s')}</g>`;
-    const inkOp = seg(t, 3.4, 4.4), paintOp = seg(t, 4.8, 6.0);
-    if (inkOp > 0) inner += `<g class="m-ink" opacity="${inkOp.toFixed(3)}">${scene('prologue', 'p1i')}</g>`;
-    if (paintOp > 0) inner += `<g opacity="${paintOp.toFixed(3)}">${scene('prologue', 'p1p')}</g>`;
-    if (t < 3.3) inner += `<circle cx="${wipe - 50}" cy="${450 + Math.sin(t * 9) * 260}" r="9" fill="#6f6985"/>`;
-    h += cam(inner, cx, cy, k);
-    h += cap('Every world starts as a sketch.', 800, 58, seg(t, 0.6, 1.2) - seg(t, 3.0, 3.5));
-    h += cap('Then the Hush took its colour.', 800, 58, seg(t, 4.2, 4.8) - seg(t, 6.6, 7.0));
-    h += cap('One sprout. One lantern.', 160, 62, seg(t, 7.6, 8.2) - seg(t, 10.0, 10.5));
-  } else if (t < M0) {
-    // 4. the lantern catches: paint floods out from the Lighthouse
-    const r = seg(t, 10.6, 12.4) * 1900;
-    let inner = scene('prologue', 'p1p') + flood('lit', 1150, 320, r) + `<g clip-path="url(#lit)">${scene('prologue', 'p2l', true)}</g>`;
-    h += cam(inner, lerp(700, 860, seg(t, 10.5, 13.5)), lerp(520, 450, seg(t, 10.5, 13.5)), lerp(1.25, 1.02, seg(t, 10.5, 13.5)));
-    h += fade(0.85 * (1 - seg(t, 10.5, 11.1)), '#fff6d8');
-    h += cap('Relight the sky.', 160, 66, seg(t, 11.2, 11.7) - seg(t, 13.1, 13.5));
-  } else if (t < 25.5) {
-    // 5. chapter montage: each board starts inked and floods with paint from Pip's feet
-    const i = Math.min(MONT.length - 1, Math.floor((t - M0) / MS)), lt = t - M0 - i * MS, id = MONT[i], c = D.chapters[i + 1];
-    const [px, py] = PIP[id], r = seg(lt, 0.25, 1.15) * 1900;
-    let inner = `<g class="m-ink">${scene(id, id + 'i')}</g>` + flood('fl' + i, px, py, r) + `<g clip-path="url(#fl${i})">${scene(id, id + 'p')}</g>`;
-    const dir = i % 2 ? -1 : 1;
-    h += cam(inner, 800 + dir * lerp(-40, 40, lt / MS), 450, lerp(1.1, 1.02, lt / MS));
-    h += lower(c.name.toUpperCase(), c.boss, seg(lt, 0.5, 0.8) - seg(lt, 2.15, 2.4));
-    h += fade(1 - seg(lt, 0, 0.12), '#fffaf0');
-  } else if (t < 30.5) {
-    // 6. the forge: four material tiers, Powers filling the slots
-    const i = Math.min(3, Math.floor((t - 25.5) / 1.2)), lt = t - 25.5 - i * 1.2, [mat, pw] = TIERS[i];
-    h += `<defs><radialGradient id="fg"><stop offset="0" stop-color="#5a3020"/><stop offset="1" stop-color="#140c18"/></radialGradient></defs><rect width="1600" height="900" fill="url(#fg)"/>`;
-    for (let j = 0; j < 40; j++) { const x = (j * 397 + t * 90 * (1 + j % 3)) % 1600, y = 900 - ((j * 211 + t * 160 * (1 + j % 4)) % 900); h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2 + j % 3}" fill="#ffb04a" opacity="${(0.3 + (j % 5) / 8).toFixed(2)}"/>`; }
-    const k = 1 + 0.06 * Math.exp(-lt * 6);
-    h += `<g transform="translate(800 420) scale(${k.toFixed(4)}) translate(-800 -420)"><svg x="160" y="180" width="1280" height="480" viewBox="0 0 640 240">${A.blade('blade', mat, pw, { uid: 'tb' + i, kinds })}</svg></g>`;
-    h += fade(0.7 * Math.exp(-lt * 9), '#fff1c8');
-    const m = D.materials[i];
-    h += `<text class="sub" x="800" y="720" text-anchor="middle" font-size="34">${m.name} · ${m.slots} slot${m.slots > 1 ? 's' : ''}${pw.length ? ' · ' + pw.map(x => D.powers.find(p => p.id === x).name).join(' · ') : ''}</text>`;
-    h += cap('Forge it. Slot it. Push through.', 140, 60, seg(t, 25.7, 26.2) - seg(t, 30.0, 30.5));
+  let h = DEFS;
+  if (t < 3.5) {
+    // 1. the night the Pale came: the Great Beacon, frozen
+    h += cam(board('prologue', 's1', 'pale', t), lerp(700, 560, seg(t, 0, 3.5)), lerp(470, 430, seg(t, 0, 3.5)), lerp(1.08, 1.22, seg(t, 0, 3.5)));
+    h += cap('The Pale took the {light}.', 800, 76, pulse(t, 0.6, 3.4));
+    h += fade(1 - seg(t, 0, 0.6));
+  } else if (t < 7) {
+    // 2. Pale Sol, waiting at the top of the frozen Beacon
+    const lt = t - 3.5;
+    h += cam(board('paleheart', 's2', 'pale', t), 1060, lerp(470, 330, seg(lt, 0, 3.5)), lerp(1.15, 1.75, seg(lt, 0, 3.5)));
+    h += cap('It took my {sister}.', 800, 76, pulse(t, 4.0, 6.9));
+  } else if (t < 10) {
+    // 3. her fire, still burning in Pip's blade; at the end the camera whips out for the Ignite
+    const [px, py] = POS.rootshelf.p, lt = t - 7, w = seg(lt, 2.4, 2.95);
+    h += cam(board('rootshelf', 's3', 'kindled', t), lerp(px + 40, 800, w), lerp(py - 110, 450, w), lt < 2.4 ? lerp(1.7, 1.95, seg(lt, 0, 2.4)) : lerp(1.95, 1.0, w));
+    h += cap('She left me her {fire}.', 800, 76, pulse(t, 7.3, 9.4));
+  } else if (t < 12) {
+    // 4. THE IGNITE: Rootshelf blasts into colour on the downbeat
+    const p = cl((t - 10) / BLAST);
+    h += cam(board('rootshelf', 's4', p >= 1 ? 'ablaze' : 'blast', t, p), 800, 450, lerp(1.06, 1.0, seg(t, 10, 12)), 14 * Math.exp(-(t - 10) * 4), t);
+  } else if (t < 24) {
+    // 5. three isles, any order: frozen, Ignite, boss
+    const i = Math.min(2, Math.floor((t - 12) / 4)), lt = t - 12 - i * 4, [id, boss, isle] = MONT[i];
+    const [bx, by] = POS[id].b, p = cl((lt - 1) / BLAST), state = lt < 1 ? 'pale' : p < 1 ? 'blast' : 'ablaze', w = seg(lt, 1, 1.6);
+    const k = lt < 1 ? lerp(1.25, 1.15, seg(lt, 0, 1)) : lerp(1.15, 1.0, seg(lt, 1, 4));
+    h += cam(board(id, 'm' + i, state, t, p), lerp(bx, 800, w), lerp(by, 450, w), k, lt >= 1 ? 12 * Math.exp(-(lt - 1) * 4) : 0, t);
+    h += `<text class="sub" x="800" y="722" text-anchor="middle" font-size="42" opacity="${f2(cl((lt - 2.2) / 0.1) - seg(lt, 3.6, 3.9))}">${isle}</text>`;
+    h += slam(boss, lt, 2.2, 3.9, 850, 132);
+    h += fade(0.9 * (1 - seg(lt, 0, 0.12)), '#000');
+  } else if (t < 28) {
+    // 6. the forge: four cuts on four anvil hits, Powers lighting the slots
+    const i = Math.min(3, Math.floor(t - 24)), lt = t - 24 - i, [mat, pw, rank, label] = FORGE[i];
+    h += `<rect width="1600" height="900" fill="url(#forgeBg)"/><g style="mix-blend-mode:screen">${A.sparks('rootshelf', { state: 'ablaze', t })}</g>`;
+    const k = 1 + 0.08 * Math.exp(-lt * 7), sh = 10 * Math.exp(-lt * 9);
+    h += `<g transform="translate(${f2(800 + sh * Math.sin(t * 90))} 430) scale(${k.toFixed(4)}) translate(-800 -430)"><svg x="160" y="190" width="1280" height="480" viewBox="0 0 640 240">${A.blade('blade', mat, pw, { uid: 'fb' + i, kinds, rank, t })}</svg></g>`;
+    h += fade(0.55 * Math.exp(-lt * 10), '#fff1c8');
+    h += `<text class="sub" x="800" y="760" text-anchor="middle" font-size="40">${label}</text>`;
+    h += cap('Forge your {fire}.', 150, 80, pulse(t, 24.05, 27.95));
+  } else if (t < 32) {
+    // 7. the Beacon Map: isles light one after another in the player's order
+    const steps = [['rootshelf', 28.0], ['thunderspire', 28.7], ['saltglass', 29.4], ['lanternquay', 30.1]];
+    const lit = steps.filter(([, s]) => t >= s).map(([id]) => id), flash = {};
+    for (const [id, s] of steps) if (t >= s && t < s + 0.6) flash[id] = 1 + Math.sin((t - s) / 0.6 * Math.PI) * 1.4;
+    h += cam(A.skymap({ uid: 'tm', lit, order: lit.filter(x => x !== 'rootshelf'), flash, t }), 800, 450, lerp(1.12, 1.0, seg(t, 28, 32)));
+    h += cap('{Any} order.', 140, 80, pulse(t, 28.15, 30.0));
+    h += cap('The world {answers}.', 140, 80, pulse(t, 30.0, 31.95));
   } else if (t < 36) {
-    // 7. path space: the 2D lane bends round the Lighthouse, and Pip climbs it
-    const bend = seg(t, 32.0, 33.6), s = lerp(0.08, 0.9, seg(t, 31.0, 36.0)), yaw = lerp(-0.5, 0.45, seg(t, 30.5, 36));
-    h += A.spiral({ bend, s, yaw, uid: 'tsp' });
-    h += cap('Play it in 2D.', 140, 62, seg(t, 30.7, 31.1) - seg(t, 31.9, 32.3));
-    h += cap('Feel it in 3D.', 140, 62, seg(t, 32.9, 33.3) - seg(t, 35.5, 36));
-    h += fade(1 - seg(t, 30.5, 30.8), '#000');
+    // 8. near silence: Pale Sol, one ember left in her chest, beating
+    const lt = t - 32, beat = Math.exp(-((lt % 1) * 9)) + 0.6 * Math.exp(-(((lt + 0.75) % 1) * 9));
+    let inner = board('paleheart', 's8', 'pale', t);
+    inner += `<circle cx="1060" cy="488" r="${f2(70 + 50 * beat)}" fill="url(#ember)" opacity="${f2(0.45 + 0.5 * beat)}" style="mix-blend-mode:screen"/>`;
+    h += cam(inner, 1060, lerp(420, 390, seg(lt, 0, 4)), lerp(1.9, 2.25, seg(lt, 0, 4)));
+    h += cap('Bring her {home}.', 820, 84, pulse(t, 33.4, 35.85));
+    h += fade(1 - seg(t, 32, 32.5));
   } else {
-    // 8. title
-    const k = lerp(1.06, 1.0, seg(t, 36, 42));
-    h += cam(scene('prologue', 'p2l', true), 900, 450, k);
-    h += `<rect width="1600" height="900" fill="#140c24" opacity="${(0.55 * seg(t, 36, 37)).toFixed(3)}"/>`;
-    const o = seg(t, 36.4, 37.2);
-    h += `<text class="cap" x="560" y="400" text-anchor="middle" font-size="190" opacity="${o.toFixed(3)}" letter-spacing="14">DRIFT</text>`;
-    h += `<text class="sub" x="560" y="480" text-anchor="middle" font-size="40" opacity="${seg(t, 37.0, 37.8).toFixed(3)}">a hand-drawn action-adventure</text>`;
-    h += `<text class="sub" x="800" y="840" text-anchor="middle" font-size="24" opacity="${(0.9 * seg(t, 37.6, 38.4)).toFixed(3)}">concept teaser · drawn in code, not final art · working title</text>`;
+    // 9. the last Ignite: the Great Beacon burns again, and the title burns over it
+    const p = cl((t - 36) / BLAST);
+    h += cam(board('prologue', 's9', p >= 1 ? 'ablaze' : 'blast', t, p), 900, 450, lerp(1.1, 1.0, seg(t, 36, 42)), 16 * Math.exp(-(t - 36) * 3.5), t);
+    h += `<rect width="1600" height="900" fill="#12061f" opacity="${f2(0.45 * seg(t, 37.0, 37.8))}"/>`;
+    const o = seg(t, 37.2, 37.6), k = 1 + 0.3 * Math.pow(1 - seg(t, 37.2, 37.5), 2);
+    if (o > 0) {
+      h += `<g opacity="${f2(o)}" transform="translate(800 330) scale(${k.toFixed(4)}) translate(-800 -330)">`;
+      h += `<text x="800" y="330" text-anchor="middle" font-family="Lilita One" font-size="250" letter-spacing="18" fill="#ff5a1f" filter="url(#tglow)" opacity=".85">DRIFT</text>`;
+      h += flames(t, 520, 1080, 160, 120);
+      h += `<text class="cap" x="800" y="330" text-anchor="middle" font-size="250" letter-spacing="18" style="fill:url(#fireT)" stroke-width="20">DRIFT</text></g>`;
+    }
+    h += cap('The Pale took your sister. {Burn your way back to her.}', 430, 50, seg(t, 38.0, 38.6));
+    h += `<text class="sub" x="800" y="850" text-anchor="middle" font-size="24" opacity="${f2(0.9 * seg(t, 38.6, 39.2))}">concept teaser · placeholder art drawn in code · working title</text>`;
+    h += fade(0.9 * Math.exp(-(t - 36) * 8), '#fff3d0');
     h += fade(seg(t, 41.2, 42));
   }
   V.innerHTML = h;
-  // line boil: re-seed the wobble noise a few times a second, like redrawn ink
-  const seed = 1 + Math.floor(t * FPS_BOIL) % 6;
-  for (const f of V.querySelectorAll('.boil')) f.setAttribute('seed', seed);
 }
 window.renderAt = renderAt;
 window.TEASER_DURATION = DUR;
-window.TEASER_READY = document.fonts.ready.then(() => { for (const id of MONT) { scene(id, id + 'i'); scene(id, id + 'p'); } return true; });
+window.TEASER_READY = document.fonts.ready.then(() => document.fonts.load('250px "Lilita One"')).then(() => true);
 if (!navigator.webdriver) {
   const t0 = performance.now();
-  const loop = () => { const t = ((performance.now() - t0) / 1000) % DUR; renderAt(t); requestAnimationFrame(loop); };
+  const loop = () => { renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
   TEASER_READY.then(() => requestAnimationFrame(loop));
 }
 }

@@ -251,9 +251,9 @@ Each row was argued for and against with the evidence above; **the plan now carr
 |---|---|---|---|---|
 | Engine | Godot 4.8 · Unity 6 · Unreal 5 · Three.js + Next | Solo, 2.5D, zero fees, text scenes an assistant can edit, web export possible | **Godot 4.8** | the other three |
 | Hero look | real-time 3D toon/ink · baked 12 fps sprites · frame-by-frame 2D · Spine cutout | Frame-by-frame is thousands of drawings solo; Spine reads as a puppet and its runtime is pinned per Godot minor | **3D toon/ink**, baked sprites kept only as the M2g fallback | frame-by-frame, Spine |
-| How we sell it | "metroidvania" · "hand-drawn action-adventure" | 223 metroidvanias in 2026, none charting but Silksong | **"A hand-drawn action-adventure where the world draws itself"**; isles, not one interconnected map | leading with the Metroidvania tag; heavy backtracking |
+| How we sell it | "metroidvania" · "hand-drawn action-adventure" | 223 metroidvanias in 2026, none charting but Silksong | **"A hand-drawn action-adventure where the world draws itself"**; isles, not one interconnected map → *"a fiery 2.5D action-adventure" since §G* | leading with the Metroidvania tag; heavy backtracking |
 | Modes | Story only · Story + Drift Runs · runs only | Runs reuse the room library and give a daily, shareable reason to return; story carries the emotion | **Story + Drift Runs** (runs are still the first cut if velocity slips) | runs-only |
-| Playing with friends | none · online co-op · local co-star | Netcode is out for a solo dev, but co-op sells; Steam Remote Play Together streams local co-op online for free | **Tally co-star** (second pad or mouse plays Tally), M5 | online co-op, PvP |
+| Playing with friends | none · online co-op · local co-star | Netcode is out for a solo dev, but co-op sells; Steam Remote Play Together streams local co-op online for free | **Tally co-star** (second pad or mouse plays Tally), M5 → *Sol's wisp since §G* | online co-op, PvP |
 | Weapons | one blade with tiers · 3 frames · an R&C-size armoury | The ask is steel/platinum tiers + slots; every frame costs ~8 Pip clips | **Blade + Maul**, 4 material tiers, 1–4 slots | the Lance frame (reach duplicates Thread and seeds) |
 | Powers | 12 · 9 · 6 | Elements are keys (GoW), edges are "push through", knacks add rhythm; three failed the one-sentence rule | **9**: Ember, Frost, Storm · Sunder, Pierce, Heft · Echo, Riposte, Charge | Arc (a second ranged attack), Leech (healing breaks the petal economy), Drift Step (changes Pip: a Sprig's job) |
 | Seeds | 6 · 4 | Powers now supply damage variety; deployables and homing cost AI and trivialise aim | **4**: Thornseed, Burrbomb, Pollen Puff, Sunpod | Pinecone Sentry, Dandelion Swarm |
@@ -268,7 +268,43 @@ Each row was argued for and against with the evidence above; **the plan now carr
 | Backend | Neon for seeds, leaderboards, saves and telemetry · Steam + Neon telemetry only | Steam already gives Cloud and leaderboards; a daily seed is a hash of the date, offline | **Neon for opt-in telemetry only** (M4) | `daily_seed`, `leaderboard`, `cloud_save` tables |
 | Failing | time rewind (Sands of Time) · ≤ 1 s respawn | Rewind needs whole-world snapshots | **≤ 1 s respawn** | rewind |
 | Set pieces | QTEs · playable escapes | QTEs are the "old, clunky" play the brief bans | **Playable escapes** with checkpoints every ≤ 30 s | QTEs |
-| Hints | companion hints · opt-in sketches | Ragnarök's companions were criticised for blurting answers | **Tally's sketches, opt-in, after 90 s** | automatic hints |
-| Proof of human art | stay quiet · show the process | False AI accusations hit human art too | **Post sketch → ink → paint timelapses** (they are also the viral clip) | — |
+| Hints | companion hints · opt-in sketches | Ragnarök's companions were criticised for blurting answers | **Tally's sketches, opt-in, after 90 s** → *Sol's wisp since §G* | automatic hints |
+| Proof of human art | stay quiet · show the process | False AI accusations hit human art too | **Post sketch → ink → paint timelapses** (they are also the viral clip) → *process timelapses; the viral clip is the Ignite since §G* | — |
 | Simulation space | 3D bodies on a locked plane · 2D sim drawn by a 3D view | "Uncharted in 2.5D" needs the lane to bend through depth for set pieces; a 2D sim mapped along a `Path3D` does that (the Klonoa technique) and keeps replays deterministic; one polygon makes both collision and greybox | **2D sim + 3D view ("path space")** | 3D physics on a locked plane |
 | Uncharted's combat | cover shooting · brawl + seeds + stealth ambush | Gunplay and cover fight the cozy tone and the 2D read; the climbing, set pieces and takedowns carry the feel | **Climbing kit, set pieces, ambush**; seeds stay the ranged option | cover shooting, guns |
+
+## G. Third pass: the founder's critique (added 2026-12-25)
+
+> The founder's verdict on the second pass (paraphrased): the theme, colour and progression feel "a bit AI". The
+> colour is badly toned down; it should pop, with lots of fiery animation, parallax blasts, fire and special
+> effects. The theme is bookish and doesn't connect emotionally. The progression is linear, not driven or evolving.
+
+The critique is right on all three, and it names the trap: the second pass picked the *safe average* of a cozy
+indie (a pastel palette with paper grain, a paper-map companion, a line of chapters). Each row was argued again
+against the brief and the references; **the winners replace the second-pass choices in PLAN.md**.
+
+| Question | Options argued | Deciding argument | Winner | Cut |
+|---|---|---|---|---|
+| The emotional core | a quest to relight lanterns · a mentor's secret · a sibling to bring home | A quest is a task, not a feeling. The stories players remember put a person you love at stake in the first minutes (The Last of Us's prologue, Brothers: A Tale of Two Sons, Celeste's Badeline as part of you). A sister whose voice is with you the whole way, and who slowly forgets, makes every beacon cost something | **Sol, Pip's sister, taken by the Pale; her voice lives in Pip's flame; Pale Sol is the final boss** | Tally, Old Moss, Gloam |
+| The antagonist | a colour-eating fog · a fallen sprout · a living frost | Frost is fire's natural opposite, so the look and the story share one contrast: "the Pale eats heat, colour and memory" ties the art (frozen → ablaze), the clock (Sol forgets) and the bosses (frozen creatures, thawed rather than killed) | **The Pale** | the Hush |
+| The companion | a paper map · a fire wisp · none | A wisp is a light source: it lights the frame, carries the banter and the opt-in hints, and is the co-star. A paper map is a menu with a face | **Sol's wisp** | Tally, the journal, sketch hints |
+| The viral reveal | sketch → ink → paint · frozen → kindled → ablaze ("the Ignite") | The sketch reveal is quiet and reads like a drawing app. A fire shockwave that shatters frost through every parallax layer is loud, reads in a muted autoplay feed within a second, and rhymes with the story | **The Ignite** | sketch → ink → paint, paper grain, line boil in the default look |
+| Palette | pastel cozy · saturated hot against cold · full rainbow | Hades, Ori and Spider-Verse pop because one hot light sits against cool shadow, not because everything is bright; a full rainbow loses the read | **One hot light, everything else cool; saturated complementary palettes once an isle is lit** (PLAN §6.2) | pastel wash, mood by desaturation |
+| FX ambition | restrained hand-drawn FX · the full stack (bloom, embers, heat haze, impact frames, parallax shockwaves) | FX are the cheapest spectacle per hour for a solo dev (quads, particles, a shader each) and carry the "hand-made" read; the risk is readability, so the stack comes with a floor | **The full stack, with a readability floor** (FX behind gameplay, a reserved hazard colour pair, FX dim on telegraphs, sliders to zero, ≤ 3 big flashes a second) | — |
+| Progression shape | linear chapters · open world · an open middle (Mega Man) | Linear reads as "not driven"; a full open world is unaffordable solo. Three middle isles in any order give a real choice with a fixed start and end, and the data already scales by stage | **Rootshelf → the middle three in any order → the Pale Heart** | the fixed chapter order |
+| What makes the order matter | nothing · HP scaling only · a key cycle | Scaling alone turns order into a difficulty knob. A cycle of weaknesses (Frost → Stormhorn, Storm → Lampjaw, Charge → Glasswyrm) makes it a puzzle players argue about; no order is a trap, because weaknesses are ×1.5 and never immunities | **The key cycle, stage scaling, and the Pale hardening the isles you leave** (tougher and richer) | — |
+| Making it evolve | stat upgrades · a world and a hero that visibly change | Players feel growth when they *see* it: each beacon changes the other isles (6 reactive rooms), Emberhold rebuilds and its song gains an instrument, Pip's flame crown takes the shape of the branch you invest in, and Powers temper by use into named forms | **Reactive world, growing hub, flame crown, tempering** | flat stat nodes (already cut) |
+| Power fusions | fuse two Powers into a third · no fusions | 36 pairs double the art and balance surface for a solo dev; tempering already gives the "my weapon evolved" beat | **No fusions in v1**; revisit after 1.0 | fusions |
+| Currency name | Ink · Embers | "Ink" belonged to the cut paper theme | **Embers** | Ink |
+
+**What stays from the second pass:** the engine, path space, the climbing kit and set pieces, the forge and its
+nine Powers, the run structure, the AI policy, the budgets and the risk register (risk 2 gains a readability guard).
+
+**Cost:** M2d grows from 1.5 to 2 weeks for the FX stack, the Pale/thaw mask and the Ignite, so M2 is 15.5 weeks
+and the demo moves from about 19 to about 22 July 2027. Story cost is roughly level: five 60–90 s playable
+memories and 60 one-line keepsakes replace 60 lore Pages.
+
+**Not yet tested with players:** whether the sister story lands without tipping into melodrama (mitigation: Sol
+stays funny; memories are short and playable) and whether the open middle confuses first-time players
+(mitigation: Sol hints at one key per isle; the sky map shows each isle's stage and frost). Both go on the M2
+slice checklist.

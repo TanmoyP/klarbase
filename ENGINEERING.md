@@ -781,7 +781,7 @@ managed robots.txt must stay **off** or it overrides ours.
 | **Sky Atlas** | ✅ endless map mode (2026-11-19, §5b + §7): biomes, streamed chunks, shrines for every official/community/daily isle, solver-verified wild isles, beacons, atlas page + fast travel. Next: less samey wild motifs (pits read as "don't step there"), tree sway + phone pass on the map, a map that is itself a puzzle (gates opened by clears) | — |
 | **Guest Isles** | a credited shelf for invited puzzle designers | outreach |
 | **Accessibility** | colour-blind-safe arch/plate markers, reduced motion, screen-reader isle summary | — |
-| **DRIFT (next game, planning)** | a premium PC/Steam 2.5D action-platformer-adventure grown from Klarbase (Pip, sky isles, Klarbase rules as puzzle shrines) in Godot 4.8 — plan + sourced research in [`docs/next-game/`](docs/next-game/PLAN.md). Planning only: no code, a separate repo when it starts | questions answered 2026-12-25 (defaults kept); next: new repo `klarbase-drift` + M0 |
+| **DRIFT (next game, planning)** | a premium PC/Steam 2.5D action-platformer-adventure grown from Klarbase (Pip, sky isles, Klarbase rules as puzzle shrines) in Godot 4.8 — plan + sourced research in [`docs/next-game/`](docs/next-game/PLAN.md). Planning only: no code, a separate repo when it starts | questions answered 2026-12-25 (defaults kept); third pass (theme, colour, open middle) done; next: new repo `klarbase-drift` + M0 |
 
 **Depth proposal (2026-10-19):** [`docs/proposals/depth-and-weight.md`](docs/proposals/depth-and-weight.md) —
 difficulty audit (`tools/difficulty.mjs`), tiers Breeze → Mythic, Twist isles, Daily Isle, and
@@ -811,6 +811,21 @@ cozy hazards, no gore; gust vents; anonymous per-isle stats; staged execution).
 ## 13. Session Log
 
 > Newest first. Sessions (a)–(k) of 2026-08-19 are in `docs/archive/v1/ENGINEERING-v1.md`.
+
+### 2026-12-25 (ai) — DRIFT plan, third pass: a sister, fire against frost, an open middle
+- **Founder's critique:** the theme read bookish, the colour washed out, the progression linear. All three reworked in
+  [`PLAN.md`](docs/next-game/PLAN.md); the debate behind each change is [`RESEARCH.md`](docs/next-game/RESEARCH.md) §G.
+- **Theme:** "The Pale took your sister. Burn your way back to her." Sol's wisp is the companion. Sol forgets a little
+  after each beacon, five playable memories come back, and the last boss is Pale Sol, won by reaching her. Pages/Ink
+  became Keepsakes/Embers; the hub is Emberhold.
+- **Colour and FX:** one hot light against cold, then a saturated palette; every isle ends on the Ignite (a fire
+  shockwave through the parallax). The FX stack has a readability floor and stays at ≤ 3 flashes a second (§6.2).
+- **Progression:** Rootshelf, then Saltglass, Thunderspire and Lantern Quay in any order, then the Pale Heart. Stage =
+  beacons lit + 1 sets HP and forge heat; a key cycle (Frost → Stormhorn, Storm → Lampjaw, Charge → Glasswyrm) makes the
+  order matter; reactive rooms, a hub that rebuilds, the Flame crown and named rank III Powers make it evolve (§3.13).
+  M2d grows to 2 weeks, so the demo lands ≈ 22 July 2027.
+- **Visual:** `check-plan.mjs` now proves 15 checks in all 6 isle orders. `scenes.js` redraws every board in frozen,
+  kindled, ablaze and blast states; the concept page and teaser were rebuilt around them. Klarbase itself is unchanged.
 
 ### 2026-12-25 (ai) — DRIFT plan, second pass: arsenal, bosses, debate, concept art
 - **Decided:** the founder kept all 7 defaults. Added a forged-weapon system (Blade/Maul × Driftwood → Steel → Platinum →
