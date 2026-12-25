@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DRIFT concept teaser (renderer)</title>
+<!-- Frame renderer for the concept teaser. make-teaser.mjs calls window.renderAt(t) for every frame and
+     captures it; open this page directly and it plays in real time. Drawn in code: not final art. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#v{display:block;width:100vw;height:56.25vw;max-height:100vh}
+.cap{font-family:Fredoka,Nunito,sans-serif;font-weight:600;fill:#fffaf2;paint-order:stroke;stroke:#1a1330;stroke-width:9px;stroke-linejoin:round}
+.sub{font-family:Nunito,sans-serif;font-weight:700;fill:#fffaf2;paint-order:stroke;stroke:#1a1330;stroke-width:6px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg id="v" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script>
+{
+const A = window.DRIFT_ART, D = window.DRIFT_DATA;
+document.head.insertAdjacentHTML('beforeend', '<style>' + A.ART_CSS + '</style>');
+const V = document.getElementById('v');
+const DUR = 42, FPS_BOIL = 8;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => sm((t - a) / (b - a));
+const cache = {};
+const scene = (id, uid, lit) => cache[uid] ??= A.scene(id, { uid, lit });
+// keep the view inside the 1600×900 board, so no black edges show when the camera moves
+const cam = (inner, cx, cy, k) => (k = Math.max(1, k), cx = cl(cx, 800 / k, 1600 - 800 / k), cy = cl(cy, 450 / k, 900 - 450 / k), `<g transform="translate(800 450) scale(${k.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})">${inner}</g>`);
+const cap = (txt, y = 790, size = 58, op = 1) => op <= 0 ? '' : `<text class="cap" x="800" y="${y}" text-anchor="middle" font-size="${size}" opacity="${op.toFixed(3)}">${txt}</text>`;
+const lower = (a, b, op) => op <= 0 ? '' : `<g opacity="${op.toFixed(3)}"><text class="sub" x="70" y="800" font-size="30">${a}</text><text class="cap" x="70" y="852" font-size="48">${b}</text></g>`;
+const fade = (op, col = '#000') => op <= 0 ? '' : `<rect width="1600" height="900" fill="${col}" opacity="${cl(op).toFixed(3)}"/>`;
+const flood = (id, x, y, r) => `<defs><clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${Math.max(0, r).toFixed(1)}"/></clipPath></defs>`;
+
+/* where Pip stands in each chapter board (the flood starts at its feet) */
+const PIP = { prologue: [560, 700], rootshelf: [430, 690], saltglass: [520, 720], thunderspire: [1170, 760], lanternquay: [470, 700], hush: [420, 730] };
+const MONT = ['rootshelf', 'saltglass', 'thunderspire', 'lanternquay', 'hush'];
+const M0 = 13.5, MS = 2.4;
+const TIERS = [['driftwood', []], ['steel', ['ember']], ['platinum', ['frost', 'sunder']], ['lanternglass', ['storm', 'pierce', 'echo']]];
+const kinds = Object.fromEntries(D.powers.map(p => [p.id, p.kind]));
+
+function renderAt(t) {
+  let h = '';
+  if (t < 10.5) {
+    // 1. a pencil sketch draws in, 2. it inks, then the Hush paints it in night colours, 3. push in on Pip
+    const k = t < 7 ? lerp(1, 1.08, seg(t, 0, 7)) : lerp(1.08, 1.9, seg(t, 7, 10.3));
+    const cx = lerp(800, 560, seg(t, 6.5, 10.3)), cy = lerp(450, 620, seg(t, 6.5, 10.3));
+    const wipe = seg(t, 0.2, 3.2) * 1700;
+    let inner = `<defs><clipPath id="wp"><rect x="-50" y="0" width="${wipe.toFixed(1)}" height="900"/></clipPath></defs>`;
+    inner += `<rect width="1600" height="900" fill="#f4f1ea"/>`;
+    inner += `<g class="m-sketch" clip-path="url(#wp)">${scene('prologue', 'p1s')}</g>`;
+    const inkOp = seg(t, 3.4, 4.4), paintOp = seg(t, 4.8, 6.0);
+    if (inkOp > 0) inner += `<g class="m-ink" opacity="${inkOp.toFixed(3)}">${scene('prologue', 'p1i')}</g>`;
+    if (paintOp > 0) inner += `<g opacity="${paintOp.toFixed(3)}">${scene('prologue', 'p1p')}</g>`;
+    if (t < 3.3) inner += `<circle cx="${wipe - 50}" cy="${450 + Math.sin(t * 9) * 260}" r="9" fill="#6f6985"/>`;
+    h += cam(inner, cx, cy, k);
+    h += cap('Every world starts as a sketch.', 800, 58, seg(t, 0.6, 1.2) - seg(t, 3.0, 3.5));
+    h += cap('Then the Hush took its colour.', 800, 58, seg(t, 4.2, 4.8) - seg(t, 6.6, 7.0));
+    h += cap('One sprout. One lantern.', 160, 62, seg(t, 7.6, 8.2) - seg(t, 10.0, 10.5));
+  } else if (t < M0) {
+    // 4. the lantern catches: paint floods out from the Lighthouse
+    const r = seg(t, 10.6, 12.4) * 1900;
+    let inner = scene('prologue', 'p1p') + flood('lit', 1150, 320, r) + `<g clip-path="url(#lit)">${scene('prologue', 'p2l', true)}</g>`;
+    h += cam(inner, lerp(700, 860, seg(t, 10.5, 13.5)), lerp(520, 450, seg(t, 10.5, 13.5)), lerp(1.25, 1.02, seg(t, 10.5, 13.5)));
+    h += fade(0.85 * (1 - seg(t, 10.5, 11.1)), '#fff6d8');
+    h += cap('Relight the sky.', 160, 66, seg(t, 11.2, 11.7) - seg(t, 13.1, 13.5));
+  } else if (t < 25.5) {
+    // 5. chapter montage: each board starts inked and floods with paint from Pip's feet
+    const i = Math.min(MONT.length - 1, Math.floor((t - M0) / MS)), lt = t - M0 - i * MS, id = MONT[i], c = D.chapters[i + 1];
+    const [px, py] = PIP[id], r = seg(lt, 0.25, 1.15) * 1900;
+    let inner = `<g class="m-ink">${scene(id, id + 'i')}</g>` + flood('fl' + i, px, py, r) + `<g clip-path="url(#fl${i})">${scene(id, id + 'p')}</g>`;
+    const dir = i % 2 ? -1 : 1;
+    h += cam(inner, 800 + dir * lerp(-40, 40, lt / MS), 450, lerp(1.1, 1.02, lt / MS));
+    h += lower(c.name.toUpperCase(), c.boss, seg(lt, 0.5, 0.8) - seg(lt, 2.15, 2.4));
+    h += fade(1 - seg(lt, 0, 0.12), '#fffaf0');
+  } else if (t < 30.5) {
+    // 6. the forge: four material tiers, Powers filling the slots
+    const i = Math.min(3, Math.floor((t - 25.5) / 1.2)), lt = t - 25.5 - i * 1.2, [mat, pw] = TIERS[i];
+    h += `<defs><radialGradient id="fg"><stop offset="0" stop-color="#5a3020"/><stop offset="1" stop-color="#140c18"/></radialGradient></defs><rect width="1600" height="900" fill="url(#fg)"/>`;
+    for (let j = 0; j < 40; j++) { const x = (j * 397 + t * 90 * (1 + j % 3)) % 1600, y = 900 - ((j * 211 + t * 160 * (1 + j % 4)) % 900); h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2 + j % 3}" fill="#ffb04a" opacity="${(0.3 + (j % 5) / 8).toFixed(2)}"/>`; }
+    const k = 1 + 0.06 * Math.exp(-lt * 6);
+    h += `<g transform="translate(800 420) scale(${k.toFixed(4)}) translate(-800 -420)"><svg x="160" y="180" width="1280" height="480" viewBox="0 0 640 240">${A.blade('blade', mat, pw, { uid: 'tb' + i, kinds })}</svg></g>`;
+    h += fade(0.7 * Math.exp(-lt * 9), '#fff1c8');
+    const m = D.materials[i];
+    h += `<text class="sub" x="800" y="720" text-anchor="middle" font-size="34">${m.name} · ${m.slots} slot${m.slots > 1 ? 's' : ''}${pw.length ? ' · ' + pw.map(x => D.powers.find(p => p.id === x).name).join(' · ') : ''}</text>`;
+    h += cap('Forge it. Slot it. Push through.', 140, 60, seg(t, 25.7, 26.2) - seg(t, 30.0, 30.5));
+  } else if (t < 36) {
+    // 7. path space: the 2D lane bends round the Lighthouse, and Pip climbs it
+    const bend = seg(t, 32.0, 33.6), s = lerp(0.08, 0.9, seg(t, 31.0, 36.0)), yaw = lerp(-0.5, 0.45, seg(t, 30.5, 36));
+    h += A.spiral({ bend, s, yaw, uid: 'tsp' });
+    h += cap('Play it in 2D.', 140, 62, seg(t, 30.7, 31.1) - seg(t, 31.9, 32.3));
+    h += cap('Feel it in 3D.', 140, 62, seg(t, 32.9, 33.3) - seg(t, 35.5, 36));
+    h += fade(1 - seg(t, 30.5, 30.8), '#000');
+  } else {
+    // 8. title
+    const k = lerp(1.06, 1.0, seg(t, 36, 42));
+    h += cam(scene('prologue', 'p2l', true), 900, 450, k);
+    h += `<rect width="1600" height="900" fill="#140c24" opacity="${(0.55 * seg(t, 36, 37)).toFixed(3)}"/>`;
+    const o = seg(t, 36.4, 37.2);
+    h += `<text class="cap" x="560" y="400" text-anchor="middle" font-size="190" opacity="${o.toFixed(3)}" letter-spacing="14">DRIFT</text>`;
+    h += `<text class="sub" x="560" y="480" text-anchor="middle" font-size="40" opacity="${seg(t, 37.0, 37.8).toFixed(3)}">a hand-drawn action-adventure</text>`;
+    h += `<text class="sub" x="800" y="840" text-anchor="middle" font-size="24" opacity="${(0.9 * seg(t, 37.6, 38.4)).toFixed(3)}">concept teaser · drawn in code, not final art · working title</text>`;
+    h += fade(seg(t, 41.2, 42));
+  }
+  V.innerHTML = h;
+  // line boil: re-seed the wobble noise a few times a second, like redrawn ink
+  const seed = 1 + Math.floor(t * FPS_BOIL) % 6;
+  for (const f of V.querySelectorAll('.boil')) f.setAttribute('seed', seed);
+}
+window.renderAt = renderAt;
+window.TEASER_DURATION = DUR;
+window.TEASER_READY = document.fonts.ready.then(() => { for (const id of MONT) { scene(id, id + 'i'); scene(id, id + 'p'); } return true; });
+if (!navigator.webdriver) {
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % DUR; renderAt(t); requestAnimationFrame(loop); };
+  TEASER_READY.then(() => requestAnimationFrame(loop));
+}
+}
+</script>
+</body>
+</html>

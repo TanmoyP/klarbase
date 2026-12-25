@@ -781,7 +781,7 @@ managed robots.txt must stay **off** or it overrides ours.
 | **Sky Atlas** | ✅ endless map mode (2026-11-19, §5b + §7): biomes, streamed chunks, shrines for every official/community/daily isle, solver-verified wild isles, beacons, atlas page + fast travel. Next: less samey wild motifs (pits read as "don't step there"), tree sway + phone pass on the map, a map that is itself a puzzle (gates opened by clears) | — |
 | **Guest Isles** | a credited shelf for invited puzzle designers | outreach |
 | **Accessibility** | colour-blind-safe arch/plate markers, reduced motion, screen-reader isle summary | — |
-| **DRIFT (next game, planning)** | a premium PC/Steam 2.5D action-platformer-adventure grown from Klarbase (Pip, sky isles, Klarbase rules as puzzle shrines) in Godot 4.8 — plan + sourced research in [`docs/next-game/`](docs/next-game/PLAN.md). Planning only: no code, a separate repo when it starts | founder answers to the 7 questions in PLAN §1 |
+| **DRIFT (next game, planning)** | a premium PC/Steam 2.5D action-platformer-adventure grown from Klarbase (Pip, sky isles, Klarbase rules as puzzle shrines) in Godot 4.8 — plan + sourced research in [`docs/next-game/`](docs/next-game/PLAN.md). Planning only: no code, a separate repo when it starts | questions answered 2026-12-25 (defaults kept); next: new repo `klarbase-drift` + M0 |
 
 **Depth proposal (2026-10-19):** [`docs/proposals/depth-and-weight.md`](docs/proposals/depth-and-weight.md) —
 difficulty audit (`tools/difficulty.mjs`), tiers Breeze → Mythic, Twist isles, Daily Isle, and
@@ -811,6 +811,21 @@ cozy hazards, no gore; gust vents; anonymous per-isle stats; staged execution).
 ## 13. Session Log
 
 > Newest first. Sessions (a)–(k) of 2026-08-19 are in `docs/archive/v1/ENGINEERING-v1.md`.
+
+### 2026-12-25 (ai) — DRIFT plan, second pass: arsenal, bosses, debate, concept art
+- **Decided:** the founder kept all 7 defaults. Added a forged-weapon system (Blade/Maul × Driftwood → Steel → Platinum →
+  Lanternglass, 1–4 slots for 9 crafted Powers), a chapter/boss map with design inspirations, and action-puzzle borrowings
+  from God of War, Prince of Persia and Uncharted ([`PLAN.md`](docs/next-game/PLAN.md) §3.10–3.12).
+- **Uncharted in 2.5D:** gameplay is now a 2D simulation drawn by a 3D view ("path space": a room can wind the lane
+  along a `Path3D` for set pieces), plus a climbing kit and stealth ambush; one playable set piece per chapter. M2 grows to
+  15 weeks, so the demo lands ≈ 19 July 2027.
+- **Debate:** every open choice argued in [`RESEARCH.md`](docs/next-game/RESEARCH.md) §F; losers cut from the plan (Lance
+  frame, 3 Powers, 2 seeds, 8 Wicks, all AI 3D/audio tools, a second Godot MCP, Neon seed/leaderboard/save tables).
+  Reddit itself refuses this assistant's crawler, so community input came second-hand (§E).
+- **Visual:** [`docs/next-game/visual/`](docs/next-game/visual/) holds the concept page, its shared data, a plan-number
+  checker (`check-plan.mjs`, 13 checks, all pass) and the teaser renderer (`make-teaser.mjs` + `score.py`, all drawn and
+  synthesised in code). The rendered video, poster and score are git-ignored binaries.
+- **Klarbase itself is unchanged.**
 
 ### 2026-12-25 (ai) — Next-game plan: DRIFT (planning only)
 - **What:** a technical-director plan for a premium PC/Steam successor: [`docs/next-game/PLAN.md`](docs/next-game/PLAN.md)

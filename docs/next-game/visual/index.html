@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project DRIFT plan</title>
+<meta name="claude:search" content="The vetted concept for a hand-drawn 2.5D action-adventure game about a sprout spirit relighting floating sky isles, pitched as Uncharted in 2.5D as a painted fable. Includes a concept teaser video, illustrated chapter and boss boards with a sketch, ink and paint toggle, an interactive 2.5D path-space demo around a lighthouse, a weapon forge with power slots, a skill tree, run timelines, automated plan checks, the research debate, architecture, roadmap, tools and risks. Also called a game pitch, game design document or concept art board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15111e);--ink:light-dark(#2a2238,#f3effa);--mute:light-dark(#5f5771,#bab2cc);--line:light-dark(#e4dfeb,#352e46);--band:light-dark(#eef6fb,#1b1730);--hero1:light-dark(#1f2a5c,#0f1330);--hero2:light-dark(#7d5a9e,#3b2b5c);--acc:light-dark(#b9480a,#ffa36b);--accf:#ff8a3d;--grow:light-dark(#1d8460,#62d8a6);--panel:light-dark(#ffffff,#1e1930);--stride:#1f78b8;--guard:#c43d68;--weave:#6a4cbc;--bad:#e2675f;--pencil:light-dark(#6c6781,#b6b0ca);--paper:light-dark(#fffdf8,#2b2542)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,ui-rounded,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .45em}
+h1{font-size:clamp(34px,5.6vw,60px);max-width:17ch}
+h2{font-size:clamp(26px,3.4vw,38px);max-width:28ch}
+h3{font-size:19px;margin:1.1em 0 .4em}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:var(--acc)}
+ul,ol{padding-left:1.2em;margin:0 0 1em}
+li{margin:.25em 0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.alt{background:var(--band)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.lab{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--hero1),var(--hero2));color:#fbf7ff}
+.hero .band{padding-bottom:18px}
+.hero .lab{color:#e5dcff}
+.lede{font-size:18px;color:#f1ebff}
+.teaser{margin:0;max-width:1100px}
+.teaser video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#120d22;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.teaser figcaption{color:#e5dcff}
+
+/* nav */
+nav.links{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links a{flex:none;padding:10px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+nav.links a:hover{background:var(--band)}
+@media(min-width:900px){nav.links{position:sticky;top:0;z-index:5}}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:8px}
+.figs div{padding:14px 14px 16px 0}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1.1 Fredoka,Nunito,sans-serif}
+.figs span{color:var(--mute);font-size:14px}
+.pitch{list-style:none;padding:0}
+.pitch li{padding:10px 0;border-top:1px solid var(--line);margin:0}
+.pitch b{display:block}
+.quote{font:600 clamp(20px,2.2vw,26px)/1.25 Fredoka,Nunito,sans-serif;max-width:40ch;margin:18px 0 6px}
+dl.dec{display:grid;grid-template-columns:minmax(0,1fr);margin:0}
+dl.dec div{padding:9px 0;border-top:1px solid var(--line)}
+dl.dec dt{font-weight:700}
+dl.dec dd{margin:0;color:var(--mute);font-size:15px}
+
+/* controls */
+button,select{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accf);border-color:var(--accf);color:#2a1606}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-pressed=true].seg-btn{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accf)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 16px;margin-top:8px}
+.ctl label{display:block;font-size:14px}
+
+/* journey */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:16px}
+@media(max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:2px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.card svg.art{display:block;width:100%;aspect-ratio:16/9;height:auto}
+.card .cb{padding:14px 16px 16px}
+.card h3{margin:0 0 4px;font-size:22px}
+.card .bio{color:var(--mute);font-size:14px;margin-bottom:8px}
+.card p{font-size:15px;margin:0 0 6px}
+.card p b{font-weight:700}
+.rz{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;margin:0 4px 4px 0;border:2px solid var(--line)}
+.rz.up{border-color:var(--grow)}
+.rz.dn{border-style:dashed}
+.insp{font-size:14px;color:var(--mute);margin:6px 0 0;padding-left:1.1em}
+.insp li{margin:2px 0}
+
+/* path space */
+.spbox{border:2px solid var(--line);border-radius:20px;padding:12px;background:var(--panel)}
+#sp{display:block;width:100%;aspect-ratio:16/9;height:auto;border-radius:12px}
+
+/* forge */
+.forge{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){.forge{grid-template-columns:minmax(0,1fr)}}
+.fpanel{border:2px solid var(--line);border-radius:20px;padding:14px 16px;background:var(--panel)}
+#bladeArt{display:block;width:100%;aspect-ratio:640/240;height:auto;background:radial-gradient(ellipse at 60% 50%,light-dark(#fff7ea,#2a2240),transparent 70%);border-radius:14px}
+.pw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+button.pwb{border-radius:14px;text-align:left;font-size:15px;line-height:1.2;padding:8px 10px;border-color:var(--line)}
+button.pwb small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+button.pwb[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--accf) 22%,var(--panel))}
+.pwh{font-size:13px;font-weight:700;color:var(--mute);margin-top:10px}
+@media(max-width:520px){.pw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slots{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);margin:8px 0}
+.slots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+.slots i.on{background:var(--accf)}
+#fmsg{min-height:1.5em;font-weight:700;color:var(--acc);margin:6px 0 0}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;border-top:2px solid var(--ink);margin:10px 0}
+.read div{padding:10px 0;border-bottom:1px solid var(--line)}
+.read b{display:block;font:600 26px/1.1 Fredoka,Nunito,sans-serif}
+.read span{font-size:13px;color:var(--mute)}
+ul.bar{list-style:none;padding:0;margin:0;font-size:15px}
+ul.bar li{display:grid;grid-template-columns:1.6em minmax(0,1fr);padding:5px 0;border-bottom:1px solid var(--line);margin:0}
+ul.bar li.no{color:var(--mute)}
+ul.bar li small{display:block;color:var(--mute);font-size:13px}
+.cost{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cost span{border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700}
+td.win{font-weight:700}
+td.cut{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--bad)}
+
+/* seeds */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px}
+.chip.on{border-color:var(--grow)}
+.xp{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:6px 0}
+.xp span{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#21182c;border-right:2px solid var(--bg)}
+.xpl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+
+/* atlas */
+.lane{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.lname b{display:block;font:600 22px/1.1 Fredoka,Nunito,sans-serif;color:var(--c)}
+.lname span{font-size:14px;color:var(--mute)}
+.nodes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.nodes::before{content:"";position:absolute;left:6%;right:6%;top:50%;border-top:3px dashed var(--line)}
+button.node{position:relative;border-radius:14px;padding:8px 6px;overflow-wrap:anywhere;hyphens:auto;text-align:center;border:2px solid var(--c);background:var(--panel);color:var(--ink);font-size:15px;line-height:1.2;min-height:66px}
+button.node small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-bottom:2px}
+button.node.own{background:var(--c);color:#fff}
+button.node.own small{color:#fff}
+button.node.lock{border-style:dashed;color:var(--mute)}
+button.node.eq{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accf)}
+button.node.sel{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:760px){.lane{grid-template-columns:minmax(0,1fr)}.nodes{grid-template-columns:repeat(3,minmax(0,1fr))}.nodes::before{display:none}}
+.apanel{border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--panel)}
+.apanel h3{margin-top:0;font-size:24px}
+
+/* runs */
+.leg{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.lh b{display:block;font:600 18px/1.1 Fredoka,Nunito,sans-serif}
+.lh span{font-size:14px;color:var(--mute)}
+.segs{display:flex;gap:3px}
+.sgm{flex-basis:0;height:46px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
+@media(max-width:560px){.leg{grid-template-columns:minmax(0,1fr);gap:4px}.lh{display:flex;gap:10px;align-items:baseline}}
+
+/* checks */
+ul.checks{list-style:none;padding:0;margin:0}
+ul.checks li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);margin:0;font-size:15px}
+ul.checks .st{font-weight:700;border-radius:999px;text-align:center;padding:2px 0;height:fit-content;font-size:13px;border:2px solid var(--grow)}
+ul.checks .st.fail{border-color:var(--bad)}
+ul.checks small{display:block;color:var(--mute);font-size:13.5px}
+
+/* figure, look, roadmap, tools, risks */
+figure{margin:0}
+figcaption{font-size:15px;color:var(--mute);margin-top:8px;max-width:72ch}
+.arch{min-width:760px;width:100%;height:auto;display:block}
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);margin:0}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
+ol.steps li.gate::before{content:"?";background:var(--accf);color:#2a1606}
+.axis,.rm{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 14px;align-items:center}
+.axis .t{position:relative;height:22px;font-size:13px;color:var(--mute)}
+.axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.rm{padding:10px 0;border-top:1px solid var(--line)}
+.rl b{font:600 18px/1.1 Fredoka,Nunito,sans-serif;margin-right:6px}
+.rl span{display:block;font-size:14px;color:var(--mute)}
+.rt{position:relative;height:38px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/28 - 1px),var(--line) calc(100%/28 - 1px) calc(100%/28))}
+.rb{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;overflow:hidden}
+.rb i{font-style:normal;flex-basis:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#21182c;border-right:2px solid var(--bg)}
+.rd{grid-column:1/-1;font-size:15px;margin:2px 0 0;max-width:none}
+.rd span{color:var(--mute)}
+@media(max-width:640px){.axis,.rm{grid-template-columns:minmax(0,1fr)}.axis>div:first-child{display:none}}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tools h3{margin-top:0;padding-bottom:6px;border-bottom:3px solid var(--k)}
+.tools ul{list-style:none;padding:0}
+.tools li{padding:8px 0;border-bottom:1px solid var(--line);margin:0}
+.tools li b{display:block}
+.tools li span{font-size:15px;color:var(--mute)}
+.rgrid{display:grid;grid-template-columns:7em repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 18px;font-size:14px}
+.rgrid .h{font-weight:700;color:var(--mute);align-self:end;padding:4px}
+.rgrid .c{min-height:84px;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.rgrid .c span{background:var(--panel);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:700}
+.rgrid em{font-style:normal}
+@media(max-width:560px){.rgrid{grid-template-columns:5.5em repeat(3,minmax(0,1fr))}.rgrid em{display:none}.rgrid .c{min-height:60px}}
+.sev1{background:color-mix(in srgb,var(--accf) 14%,var(--bg))}
+.sev2{background:color-mix(in srgb,var(--accf) 30%,var(--bg))}
+.sev3{background:color-mix(in srgb,var(--bad) 45%,var(--bg))}
+.risk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.risk b{font-size:16px}
+.risk span{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+@media(max-width:760px){.risk{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}
+.flow .ag{border:2px solid var(--weave);border-radius:14px;padding:8px 12px;font-size:15px;background:var(--panel)}
+.flow .to{font-weight:700;color:var(--mute)}
+footer{border-top:2px solid var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="band"><div class="wrap">
+    <span class="lab">Project DRIFT · the vetted concept · 25 December 2026</span>
+    <h1>Uncharted in 2.5D, as a painted fable</h1>
+    <p class="lede">A hand-drawn action-adventure where the world draws itself as you explore. Pip, a sprout spirit, and Tally, a living paper map, relight the lanterns that hold a drifting sky together: pencil sketch turns to ink where they walk, and a relit lantern floods it with paint. Climb it, fight through it with a blade you forge yourself, solve it, then escape as it falls.</p>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <figure class="teaser">
+      <video controls playsinline preload="metadata" poster="poster.jpg" aria-label="Concept teaser for DRIFT, 42 seconds">
+        <source src="teaser.mp4" type="video/mp4">
+      </video>
+      <figcaption>Concept teaser, 42 seconds, with a procedural placeholder score. Everything in it is drawn in code from the plan's own data, to show tone and pacing; it is not final art or music.</figcaption>
+    </figure>
+  </div></div>
+</header>
+
+<nav class="links" aria-label="Sections">
+  <a href="#concept">Concept</a><a href="#journey">Chapters and bosses</a><a href="#space">2.5D</a><a href="#forge">Forge</a><a href="#moveset">Moveset</a><a href="#atlas-sec">Skill tree</a><a href="#runs">Runs</a><a href="#checks">Checks</a><a href="#debate">Debate</a><a href="#architecture">Architecture</a><a href="#look">Look</a><a href="#roadmap">Roadmap</a><a href="#tools">Tools</a><a href="#risks">Risks</a>
+</nav>
+
+<main>
+<section class="band" id="concept"><div class="wrap">
+  <div class="figs">
+    <div><b>Godot 4.8</b><span>typed GDScript, 120 Hz, a 2D sim in a 3D view</span></div>
+    <div><b>6 chapters</b><span>a boss and a playable set piece in each</span></div>
+    <div><b>6 · 4 · 18 · 9</b><span>abilities · seeds · Sprigs · forged Powers</span></div>
+    <div><b id="figWeeks">28 weeks</b><span>to a public demo, solo at ~35 h a week</span></div>
+    <div><b id="figChecks">13 / 13</b><span>plan checks passing</span></div>
+  </div>
+  <div class="two" style="margin-top:26px">
+    <div>
+      <h2>The concept on one screen</h2>
+      <p class="quote">Climbing, chases and collapsing set pieces with a camera that sweeps through depth, but the hands stay on a crisp 2D platformer.</p>
+      <ul class="pitch">
+        <li><b>The 5-second clip, the viral unit</b>A grey pencil isle, Pip lands, ink spreads from its feet, the lantern catches and paint floods the screen on one beat of music. Every isle ends on it, every trailer opens on it, and every devlog timelapse rhymes with it, which also proves the art is human-made.</li>
+        <li><b>The hands-on hook</b>Forge a Driftwood stick into a Steel, then Platinum, sword. Slot Ember, Frost or Storm and watch them burn bramble, freeze gears and power gates: weapons as keys, the God of War lesson, in a cozy painted world.</li>
+        <li><b>The cinematic layer</b>One playable set piece per chapter where the 2D lane bends through 3D and the camera swings around it: a collapsing isle, a dune slide, a falling bridge, a rooftop zip-line chase, a spiral climb up the Lighthouse.</li>
+        <li><b>Shareable by design</b>The Daily Drift (one seed and one loadout for everyone, with a results card), a one-line forge build ("Steel Blade · Ember · Sunder"), and couch co-star: a friend plays Tally, and Steam Remote Play Together takes it online.</li>
+        <li><b>Positioned against the glut</b>Not "another metroidvania" (223 shipped on Steam in 2026 by September): separate isles, 15-minute runs, bosses as set pieces. $19.99, a 6–8 hour story plus runs, PC and Steam Deck.</li>
+      </ul>
+    </div>
+    <aside>
+      <h3 style="margin-top:0">Decided: you kept all seven defaults</h3>
+      <dl class="dec" id="dec"></dl>
+      <p class="small mute" style="margin-top:12px">Still able to kill it, cheaply: the M0/M1 feel tests, the M2g blind style test and the Next Fest demo.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band alt" id="journey"><div class="wrap">
+  <h2>Six chapters, six bosses, one set piece each</h2>
+  <p>Each board shows a chapter's look, its boss and the game's signature reveal. Switch the boards between the three states the world moves through as Pip explores it.</p>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Board style">
+      <button type="button" class="seg-btn" data-art="sketch">Sketch: not explored</button>
+      <button type="button" class="seg-btn" data-art="ink">Ink: Pip has been here</button>
+      <button type="button" class="seg-btn" data-art="paint">Paint: lantern relit</button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <p class="small mute" style="margin-top:14px">Concept boards drawn in code, for layout, palette and boss silhouettes only. Final art is human-made: modelled, toon-shaded and painted (see Look). Boss weaknesses are multipliers between ×0.75 and ×1.5; nothing is immune, so any loadout can win.</p>
+</div></section>
+
+<section class="band" id="space"><div class="wrap">
+  <h2>Uncharted in 2.5D: the lane bends, the controls don't</h2>
+  <div class="two">
+    <figure class="spbox">
+      <svg id="sp" viewBox="0 0 1600 900" role="img" aria-label="Path space: a platform lane that can be drawn flat, as the 2D simulation sees it, or wound around a striped lighthouse as the camera sees it, with Pip running along it."></svg>
+      <div class="ctl">
+        <div><label for="bend">Bend the lane: <span id="bendV"></span></label><input type="range" id="bend" min="0" max="100" value="100"></div>
+        <div><label for="pos">Pip on the lane: <span id="posV"></span></label><input type="range" id="pos" min="0" max="100" value="30"></div>
+        <div><label for="yaw">Camera orbit: <span id="yawV"></span></label><input type="range" id="yaw" min="-60" max="60" value="0"></div>
+      </div>
+      <div class="row" style="margin-top:6px"><button type="button" class="pri" id="climb">Climb to the lantern</button><span class="small mute" id="spNote"></span></div>
+    </figure>
+    <div>
+      <p><b>The trick (Klonoa's, in Godot):</b> Pip and every gameplay body live in a flat 2D simulation. Each room maps that simulation into the 3D world: flat for most rooms, and wound along a <code>Path3D</code> for set pieces. The camera rides beside the path and can orbit up to 60°, while "right" always means "along the lane".</p>
+      <ul>
+        <li>Play stays 2D, readable and deterministic, so recorded replays still prove every room.</li>
+        <li>One authored polygon makes both the collision and the greybox, so set pieces cost little more than flat rooms.</li>
+        <li>Taken from Uncharted: climbing that reads at a glance (the climbable edges are the freshly inked ones), crumbling holds, rope swings, glinting treasures just off the path, and stealth ambushes.</li>
+        <li>Not taken: cover shooting, guns, QTEs and single-route scripted climbs.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Action and puzzles together: God of War · Prince of Persia · Uncharted</h3>
+  <table class="stack">
+    <thead><tr><th>Borrow</th><th>From</th><th>How DRIFT does it</th><th>First appears</th></tr></thead>
+    <tbody id="borrow"></tbody>
+  </table>
+</div></section>
+
+<section class="band alt" id="forge"><div class="wrap">
+  <h2>Forge the blade, slot the Powers, push through</h2>
+  <p>Sprigs change Pip, Powers change the weapon, Wicks change the run. Materials add slots and damage; Powers sit in slots. Gear opens optional paths and shortens fights, but never walls the story.</p>
+  <div class="forge">
+    <div class="fpanel">
+      <svg id="bladeArt" viewBox="0 0 640 240" role="img" aria-label="The weapon being forged"></svg>
+      <div class="ctl" style="grid-template-columns:minmax(0,1fr)">
+        <div><span class="lab">Frame</span><div class="seg" id="frameSeg" role="group" aria-label="Frame"></div></div>
+        <div><span class="lab">Material</span><div class="seg" id="matSeg" role="group" aria-label="Material"></div></div>
+      </div>
+      <div class="slots" id="slots" aria-live="polite"></div>
+      <div id="pwGrid"></div>
+      <p id="fmsg" role="status"></p>
+    </div>
+    <div>
+      <label for="target">Test it against</label>
+      <select id="target" style="width:100%;margin-top:4px"></select>
+      <div class="read" id="readout"></div>
+      <h3>Push through</h3>
+      <ul class="bar" id="barriers"></ul>
+      <h3>Crafting cost from Driftwood</h3>
+      <div class="cost" id="cost"></div>
+      <p class="small mute" id="costNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="moveset"><div class="wrap">
+  <h2>Every ability is a way to move, a way to fight and a puzzle key</h2>
+  <p>Always available: run, variable jump, wall slide and wall jump, ledge grab, shimmy and mantle, slide, the equipped weapon's combo (up and down strikes, down-strike pogo), ambush from behind, push, and firing seeds.</p>
+  <table class="stack">
+    <thead><tr><th>Ability</th><th>Unlocks</th><th>Moving</th><th>Fighting</th><th>Puzzles</th></tr></thead>
+    <tbody id="abil"></tbody>
+  </table>
+  <div class="two" style="margin-top:26px">
+    <div>
+      <h3>Four seed weapons that level up as you use them</h3>
+      <p class="mute small">Highlighted: the two in the vertical slice. From level 3 each seed has one Element slot.</p>
+      <div class="chips" id="seeds"></div>
+    </div>
+    <div>
+      <h3>Seed XP to level 5, then it evolves</h3>
+      <div class="xp" id="xp"></div>
+      <div class="xpl"><span>0 XP</span><span>500 XP: evolved</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="atlas-sec"><div class="wrap">
+  <h2>The Atlas: 18 Sprigs that change how a move works, never +3% stats</h2>
+  <p>Unlock Sprigs with Ink, equip 3 at a time (5 after the Stride and Weave capstones), and swap free at any Sprout-post. Shrines turn Sprigs off, so every puzzle has one known moveset. Click any Sprig.</p>
+  <div id="atlas"></div>
+  <div class="two" style="margin-top:18px">
+    <div class="apanel" id="apanel" aria-live="polite"></div>
+    <div>
+      <p id="asum"></p>
+      <div class="row"><button type="button" id="aReset">Reset the sample loadout</button></div>
+      <p class="small mute" style="margin-top:10px">All 18 cost 78 Ink in total; about 100 Ink is earnable, so the tree completes near the end of the story.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="runs"><div class="wrap">
+  <h2>A Drift Run is three legs in about <span id="runTotal">15:00</span></h2>
+  <p>Hand-made rooms on a designed route. Each exit offers two doors that show their reward. "Boss" is a mini-boss that ends with a pick of 1 of 3 Wicks. Ores and parts found in a run bank in full, Dew at half, so runs feed the forge.</p>
+  <div id="legs"></div>
+  <p class="small mute">The Daily Drift: the seed is a hash of the date, offline, and everyone gets the same fixed loadout, so results compare fairly.</p>
+</div></section>
+
+<section class="band alt" id="checks"><div class="wrap">
+  <h2>Vetted: the plan's numbers, recomputed and asserted</h2>
+  <p><code>visual/check-plan.mjs</code> reads the same data this page draws, recomputes every balance claim and checks that PLAN.md still says the same thing. It fails loudly if a number drifts.</p>
+  <ul class="checks" id="cklist"></ul>
+  <p class="small mute" id="ckRun"></p>
+</div></section>
+
+<section class="band" id="debate"><div class="wrap">
+  <h2>Every open choice argued; the losers are cut from the plan</h2>
+  <p>Research from four parallel researchers, a community and market check, and the founder's brief, argued row by row. Reddit itself refuses automated readers, so community input came from secondary write-ups.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Question</th><th>Deciding argument</th><th>Winner</th><th>Cut</th></tr></thead>
+    <tbody id="deb"></tbody>
+  </table>
+  </div>
+</div></section>
+
+<section class="band alt" id="architecture"><div class="wrap">
+  <h2>Dependencies point down; gameplay talks up only through one bus</h2>
+  <figure>
+    <div class="scroll">
+      <svg class="arch" viewBox="0 0 1000 548" role="img" aria-label="Layered architecture: ui and AudioDirector at the top listen to the Events bus; gameplay emits to Events and receives intents from InputRouter; gameplay uses systems, which load data and call the pure core. A dashed red line marks that ui never talks to gameplay directly." font-family="Nunito, sans-serif" font-size="15" fill="currentColor">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g stroke="currentColor" stroke-width="2">
+          <rect x="20" y="20" width="300" height="66" rx="12" fill="var(--panel)"/>
+          <rect x="680" y="20" width="300" height="66" rx="12" fill="var(--panel)"/>
+          <rect x="20" y="140" width="960" height="46" rx="23" fill="var(--band)"/>
+          <rect x="20" y="240" width="620" height="78" rx="12" fill="var(--panel)"/>
+          <rect x="700" y="240" width="280" height="78" rx="12" fill="var(--panel)"/>
+          <rect x="20" y="372" width="960" height="60" rx="12" fill="var(--panel)"/>
+          <rect x="20" y="474" width="460" height="56" rx="12" fill="var(--panel)"/>
+          <rect x="520" y="474" width="460" height="56" rx="12" fill="var(--panel)" stroke="#ff8a3d" stroke-width="4"/>
+        </g>
+        <g font-weight="700">
+          <text x="170" y="50" text-anchor="middle">ui/</text>
+          <text x="830" y="50" text-anchor="middle">AudioDirector</text>
+          <text x="500" y="169" text-anchor="middle">Events: the signal bus</text>
+          <text x="330" y="272" text-anchor="middle">Gameplay</text>
+          <text x="840" y="272" text-anchor="middle">InputRouter</text>
+          <text x="500" y="398" text-anchor="middle">systems/ (autoloads)</text>
+          <text x="250" y="500" text-anchor="middle">data/</text>
+          <text x="750" y="500" text-anchor="middle">core/</text>
+        </g>
+        <g font-size="14" opacity=".8">
+          <text x="170" y="72" text-anchor="middle">HUD · menus · Atlas · Forge · Loadout</text>
+          <text x="830" y="72" text-anchor="middle">buses · stems · 38 sound events</text>
+          <text x="330" y="298" text-anchor="middle">actors · world · puzzles · camera · RoomSpace (2D → 3D)</text>
+          <text x="840" y="298" text-anchor="middle">one IntentFrame per 120 Hz tick</text>
+          <text x="500" y="420" text-anchor="middle">Game (flow) · Save · Settings · SceneRouter · Debug</text>
+          <text x="250" y="520" text-anchor="middle">.tres defs: Sprigs, foes, rooms, blades, Powers</text>
+          <text x="750" y="520" text-anchor="middle">pure GDScript: rules · combat · forge · run gen · saves</text>
+        </g>
+        <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ah)">
+          <path d="M240 140V90"/><path d="M830 140V90"/><path d="M330 240V190"/><path d="M700 279H646"/><path d="M330 318V368"/><path d="M250 432V470"/><path d="M750 432V470"/>
+        </g>
+        <g font-size="14">
+          <text x="250" y="120">updates</text><text x="840" y="120">cues</text><text x="340" y="220">emits</text><text x="673" y="268" text-anchor="middle">intents</text><text x="340" y="348">save · flow</text><text x="260" y="456">loads</text><text x="760" y="456">calls</text>
+        </g>
+        <path d="M80 86V240" stroke="var(--bad)" stroke-width="3" stroke-dasharray="8 7" fill="none"/>
+        <circle cx="80" cy="113" r="13" fill="var(--panel)" stroke="var(--bad)" stroke-width="3"/>
+        <path d="M74 107l12 12M86 107l-12 12" stroke="var(--bad)" stroke-width="3"/>
+        <text x="100" y="118" font-size="14" font-weight="700" fill="var(--bad)">never direct</text>
+      </svg>
+    </div>
+    <figcaption>core/ imports nothing outside itself, which is Klarbase's @klar/core rule reborn: <code>core/combat.gd</code> resolves every hit and <code>core/forge.gd</code> every recipe, for the game, its tests and its tools alike. RoomSpace maps the 2D simulation into the 3D view; gameplay never plays a sound or touches the HUD.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="look"><div class="wrap">
+  <h2>3D under the hood, hand-drawn on screen</h2>
+  <ol class="steps">
+    <li><div><b>Model in Blender</b> (free). Pip is a chibi biped so humanoid animation clips retarget onto it.</div></li>
+    <li><div><b>Animate</b> from Quaternius's free CC0 clips, film your own moves with Rokoko Vision (free), polish in Cascadeur Indie (about $8 a month). Mixamo for blocking only. Key poses first, in-betweens last.</div></li>
+    <li><div><b>Move</b> with real-time blending at 120 Hz for fluid motion; the scarf and leaf ears swing on spring bones.</div></li>
+    <li><div><b>Shade</b> with a 2–3 band toon ramp, an ink outline, line boil at about 10 fps, paper grain, and the sketch → ink → paint reveal.</div></li>
+    <li><div><b>Paint the world</b> as backdrop cards at 3–5 real depths, so parallax comes free; path-space rooms let the camera orbit up to 60°.</div></li>
+    <li><div><b>Draw the effects</b> by hand at 12 fps in Krita: slashes, dust, impacts, and nine element sets for the forged Powers.</div></li>
+    <li class="gate"><div><b>Style test at M2g.</b> Ten blind testers judge three frames: A, real-time toon + ink + boil; B, the hero baked to 12 fps sprites with a human paintover; C, A with a hand-drawn face. Swapping to B is a visual-scene swap, not a rewrite.</div></li>
+  </ol>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="wrap">
+  <h2>Seven months to a demo, then the long middle</h2>
+  <p class="small mute">Assumes a 4 January 2027 start and ~35 hours a week. Each bar is one focused task to prompt.</p>
+  <div class="axis"><div></div><div class="t" id="months"></div></div>
+  <div id="rm"></div>
+  <p style="margin-top:16px"><b>Then:</b> aim the demo at the October 2027 Steam Next Fest. M5 production runs 18–24 months of chapters to a 1.0 around 2029, or Early Access once chapters 1–2 land; the Maul, six more Powers and co-star arrive there.</p>
+</div></section>
+
+<section class="band" id="tools"><div class="wrap">
+  <h2>What to use, what to limit, what to skip</h2>
+  <div class="tools">
+    <div style="--k:var(--grow)"><h3>Use</h3><ul>
+      <li><b>Godot 4.8 + typed GDScript</b><span>MIT, no fees; text scene files an AI coding assistant can edit</span></li>
+      <li><b>Quaternius, Rokoko Vision, Cascadeur Indie</b><span>CC0 clips, free self-capture, ~$8/mo polish</span></li>
+      <li><b>Blender and Krita</b><span>free modelling and painting</span></li>
+      <li><b>Coding-Solo/godot-mcp</b><span>MIT; lets the assistant run and debug the game</span></li>
+      <li><b>Godot's built-in audio</b><span>stems and bar-synced transitions, no middleware</span></li>
+      <li><b>Kenney CC0 + ChipTone</b><span>placeholder sound with zero risk of shipping a generated file</span></li>
+    </ul></div>
+    <div style="--k:var(--accf)"><h3>Use with limits</h3><ul>
+      <li><b>Mixamo</b><span>blocking only; raw files can't be redistributed</span></li>
+      <li><b>dxu/wobble-fx</b><span>an MIT water-shader lab: water rooms only</span></li>
+      <li><b>Neon</b><span>from M4, opt-in telemetry only, in a new project</span></li>
+      <li><b>Steam Remote Play Together</b><span>the co-star's online path, with no netcode</span></li>
+    </ul></div>
+    <div style="--k:var(--bad)"><h3>Skip</h3><ul>
+      <li><b>Higgsfield and AI video</b><span>inconsistent frames; trains on your uploads</span></li>
+      <li><b>Meshy and every AI 3D tool</b><span>topology and baked light fight a toon shader; Steam disclosure</span></li>
+      <li><b>Suno, Udio, ElevenLabs, Stable Audio</b><span>lawsuits, backlash; the score is part of the pitch</span></li>
+      <li><b>hybridindie/godot-mcp</b><span>one Godot MCP is enough</span></li>
+      <li><b>Blender MCP on your own machine</b><span>runs any Python it's given; two 2026 security flaws</span></li>
+      <li><b>PixelLab, closed-source paid Godot MCPs</b><span>wrong look; editor access with code you can't read</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="risks"><div class="wrap">
+  <h2>Scope is the risk that ends solo games; it gets the hardest guardrails</h2>
+  <div class="rgrid" role="img" aria-label="Risks by likelihood and impact: Scope is high likelihood and fatal; Animation volume is high likelihood, medium impact; Looks cheap, Genre soup and Licensing are medium likelihood, high impact.">
+    <div></div><div class="h">Medium impact</div><div class="h">High impact</div><div class="h">Fatal</div>
+    <div class="h">High likelihood</div><div class="c sev2"><span title="Animation volume">4<em> Animation volume</em></span></div><div class="c sev2"></div><div class="c sev3"><span title="Scope">1<em> Scope</em></span></div>
+    <div class="h">Medium likelihood</div><div class="c sev1"></div><div class="c sev2"><span title="Looks cheap">2<em> Looks cheap</em></span><span title="Genre soup">3<em> Genre soup</em></span><span title="Licensing">5<em> Licensing</em></span></div><div class="c sev2"></div>
+  </div>
+  <div id="risklist"></div>
+  <h3>How the plan was made, and how it gets built</h3>
+  <div class="flow"><span class="ag">4 researchers</span><span class="to">→</span><span class="ag">synthesis</span><span class="to">→</span><span class="ag">your answers</span><span class="to">→</span><span class="ag">forge, bosses, action-puzzles, 2.5D</span><span class="to">→</span><span class="ag">market check</span><span class="to">→</span><span class="ag">debate</span><span class="to">→</span><span class="ag">check-plan.mjs</span></div>
+  <p>One lead session owns each milestone task and merges it, with at most 2–3 specialists (gameplay, content, techart, audio, qa) in their own worktrees and folders.</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>Full detail: <a href="https://github.com/TanmoyP/klarbase/blob/claude/kind-cori-vj57di/docs/next-game/PLAN.md">PLAN.md</a> and the sourced <a href="https://github.com/TanmoyP/klarbase/blob/claude/kind-cori-vj57di/docs/next-game/RESEARCH.md">RESEARCH.md</a>, on the klarbase branch claude/kind-cori-vj57di.</p>
+  <p class="small mute">Research notes mark facts from secondary sources as unverified; re-check those before spending money. "DRIFT" is a working codename, not a title. Games named here are design references, not assets.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="checks.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=window.DRIFT_DATA,A=window.DRIFT_ART,CK=window.DRIFT_CHECKS,hot=window.claude?.hot;
+const rm=matchMedia('(prefers-reduced-motion: reduce)');
+const sum=a=>a.reduce((x,y)=>x+y,0),cap=s=>s[0].toUpperCase()+s.slice(1);
+document.head.insertAdjacentHTML('beforeend','<style>'+A.ART_CSS+'</style>');
+const DEF={art:'paint',lit:false,frame:'blade',mat:'steel',pw:['ember','sunder'],target:'mothgale',bend:100,pos:30,yaw:0,own:['stride.0','stride.1','guard.0','guard.1','weave.0'],eq:['stride.0','guard.1','weave.0'],sel:'stride.2'};
+let S=JSON.parse(JSON.stringify(DEF));
+const save=()=>hot?.snapshot?.(()=>S);
+
+/* decided */
+const DEC=[['Character rendering','real-time 3D toon/ink, with the M2g style test as the way out'],['Web build','a later demo; PC and Steam Deck ship first'],['New repository','klarbase-drift; Klarbase stays the free web game'],['Price and length','$19.99, a 6–8 hour story plus Drift Runs'],['Money for people','about $20–30k over two years: composer, key art, sound packs'],['Difficulty','easy to finish, hard to master, with assist options'],['Runs in the demo','a Story slice plus one Drift Run teaser']];
+$('#dec').innerHTML=DEC.map(([t,d],i)=>`<div><dt>${i+1}. ${t}</dt><dd>${d}</dd></div>`).join('');
+
+/* journey */
+const ALT={prologue:'The dark Lighthouse on a floating isle at night; a wall of purple fog with glowing eyes rises on the left while Pip runs and Tally floats behind.',
+ rootshelf:'A jungle canopy of giant arching roots; Mothgale, a huge paper moth with eye-spot wings and a lantern on its back, hovers above two tree-topped isles where Pip stands.',
+ saltglass:'Salt-glass dunes at sunset; Glasswyrm, a long glass serpent with crystal plates, arcs out of the sand while Pip aims a thread at an anchor.',
+ thunderspire:'Storm peaks in the rain; Stormhorn, a thundercloud ram with glowing curled horns, stands on a stone anvil bridge while Pip waits on a ledge by a lightning rod.',
+ lanternquay:'A harbour at dusk strung with lanterns; Lampjaw, a giant anglerfish with a stolen lantern lure, rises from the water beside the pier where Pip grows a vine.',
+ hush:'A grey, colourless night; Gloam, a tall drooping sprout spirit, stands in the fog with grey memories of earlier bosses around him while Pip faces him beside a glowing teal arch.'};
+function cardSvg(c,i){const lit=c.id==='prologue'&&S.lit;return A.scene(c.id,{uid:'j'+i+(lit?'l':''),lit})}
+function renderJourney(){
+ $('#cards').innerHTML=D.chapters.map((c,i)=>{
+  const foe=D.foes.find(f=>f.name===c.boss);
+  const rz=foe?(Object.keys(foe.resist).length?Object.entries(foe.resist).map(([k,v])=>`<span class="rz ${v>1?'up':'dn'}">${cap(k)} ×${v}</span>`).join(''):'<span class="rz">no weakness: beaten by Fold, not damage</span>'):'';
+  return `<article class="card"><svg class="art" data-i="${i}" viewBox="0 0 1600 900" role="img" aria-label="${esc(ALT[c.id])}">${cardSvg(c,i)}</svg>
+  <div class="cb"><h3>${esc(c.name)}</h3><div class="bio">${esc(c.biome)} · wildcard: ${esc(c.wild)} · gains ${esc(c.gains)}</div>
+  <p><b>${esc(c.boss)}</b>: ${esc(c.bossLine)}.</p>${rz?`<p>${rz}${foe?`<span class="rz">${foe.hp} HP</span>`:''}</p>`:''}
+  <p><b>Set piece:</b> ${esc(c.setpiece)}.</p>
+  <span class="lab">Drawn from</span><ul class="insp">${c.insp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${c.id==='prologue'?`<div class="row" style="margin-top:10px"><button type="button" id="relight" aria-pressed="${S.lit}">${S.lit?'Let the Hush back in':'Relight the Lighthouse'}</button></div>`:''}</div></article>`}).join('');
+ syncArt();
+}
+function syncArt(){
+ $$('#cards svg.art').forEach(s=>{s.classList.remove('m-sketch','m-ink');if(S.art!=='paint')s.classList.add('m-'+S.art)});
+ $$('[data-art]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.art===S.art));
+}
+document.querySelector('#journey .seg').addEventListener('click',e=>{const a=e.target.closest('[data-art]')?.dataset.art;if(!a)return;S.art=a;save();syncArt()});
+$('#cards').addEventListener('click',e=>{if(!e.target.closest('#relight'))return;S.lit=!S.lit;save();const svg=$('#cards svg[data-i="0"]');svg.innerHTML=cardSvg(D.chapters[0],0);svg.setAttribute('aria-label',S.lit?'The Lighthouse relit at dawn: warm beams sweep the sky, the isles are painted in colour, and Pip stands with a sword beside Tally.':ALT.prologue);const b=$('#relight');b.setAttribute('aria-pressed',S.lit);b.textContent=S.lit?'Let the Hush back in':'Relight the Lighthouse';syncArt()});
+
+/* path space */
+function renderSpace(){
+ $('#sp').innerHTML=A.spiral({bend:S.bend/100,s:S.pos/100,yaw:S.yaw*Math.PI/180,uid:'pg'});
+ $('#bendV').textContent=S.bend===0?'flat, as the simulation sees it':S.bend===100?'wound round the Lighthouse':S.bend+'%';
+ $('#posV').textContent=S.pos+'%';$('#yawV').textContent=(S.yaw>0?'+':'')+S.yaw+'°';
+ $('#bend').value=S.bend;$('#pos').value=S.pos;$('#yaw').value=S.yaw;
+}
+$('#bend').addEventListener('input',e=>{S.bend=+e.target.value;save();renderSpace()});
+$('#pos').addEventListener('input',e=>{S.pos=+e.target.value;save();renderSpace()});
+$('#yaw').addEventListener('input',e=>{S.yaw=+e.target.value;save();renderSpace()});
+let climbing=0;
+$('#climb').addEventListener('click',()=>{
+ if(rm.matches){S.pos=100;save();renderSpace();$('#spNote').textContent='Reduced motion: jumped to the top.';return}
+ const from=S.pos>=99?0:S.pos,t0=performance.now(),dur=(100-from)*55,id=++climbing;
+ const step=t=>{if(id!==climbing)return;const k=Math.min(1,(t-t0)/dur);S.pos=Math.round(from+(100-from)*k);renderSpace();if(k<1)requestAnimationFrame(step);else save()};
+ requestAnimationFrame(step);
+});
+const BORROW=[['The weapon is the key','God of War','Elements freeze gears, burn bramble and power conduits; Heft shoves boulders','Ch 1'],
+ ['Arena puzzles','God of War; Uncharted','a fight whose exit is a mechanism worked mid-fight: freeze the gate\'s gear, burn the lock-vine, yank the lever','Ch 1'],
+ ['Rune-seal chests','God of War','strike 3 seals within 6 s to open a cache of Heartwood or a pattern','every isle'],
+ ['Trap gauntlets','Prince of Persia: The Sands of Time','blade fans, crushers and gust timing; checkpoint at the door; 45 s at most','Ch 2'],
+ ['Memory pins','Prince of Persia: The Lost Crown','Tally sketches a barrier you can\'t open yet onto the map','Ch 1'],
+ ['Colour-coded tells','The Lost Crown','yellow ink means parry or Riposte, red ink means dodge','every foe'],
+ ['Climbing that reads','Uncharted','climbable edges are the freshly inked ones; crumbling holds crack 0.6 s after a grab','M2a'],
+ ['Camera through depth','Uncharted; Klonoa','path-space rooms bend the 2D lane along a 3D path; the camera rides beside it','one room per isle'],
+ ['Set-piece escapes','Uncharted; Ori','playable, no QTEs, a checkpoint every 30 s at most','Prologue'],
+ ['Treasures and stealth','Uncharted','Pages glint just off the path; an ambush from behind staggers for 3× damage','every isle'],
+ ['The journal','Uncharted','Tally\'s sketches hold hints: opt-in, after 90 s, never spoken over a puzzle','M2b']];
+$('#borrow').innerHTML=BORROW.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* forge */
+const P=id=>D.powers.find(p=>p.id===id),mi=()=>D.materials.findIndex(m=>m.id===S.mat),nSlots=()=>D.materials[mi()].slots;
+const KIND={element:'Elements · one per weapon',edge:'Edges · push through',knack:'Knacks · rhythm'};
+const kinds=Object.fromEntries(D.powers.map(p=>[p.id,p.kind]));
+let fmsg='';
+function hpOf(f){return f.scale?Math.round(f.hp*D.chapterHp[f.ch-1]):f.hp}
+function stats(f){
+ const fr=D.frames[S.frame],m=D.materials[mi()],ct=sum(fr.swing),cd=sum(fr.hits)*m.mult;
+ const el=S.pw.map(P).find(p=>p.kind==='element'),rmul=el?(f.resist[el.id]??1):1;
+ const arm=f.armor&&!S.pw.some(x=>x==='sunder'||x==='pierce')?0.75:1,arm0=f.armor?0.75:1;
+ const echo=S.pw.includes('echo')?fr.hits.at(-1)*0.4*m.mult:0,burn=el?.id==='ember'?4*rmul:0;
+ const dps=((cd+echo)*rmul*arm)/ct+burn,dps0=(cd*arm0)/ct,hp=hpOf(f);
+ let hits=0,d=0;while(d<hp&&hits<200){d+=fr.hits[hits%fr.hits.length]*m.mult*rmul*arm+(hits%fr.hits.length===fr.hits.length-1?echo*rmul*arm:0);hits++}
+ return {dps,t:hp/dps,t0:hp/dps0,hits,hp,rmul,el};
+}
+function renderForge(){
+ $('#frameSeg').innerHTML=Object.entries(D.frames).map(([k,f])=>`<button type="button" class="seg-btn" data-frame="${k}" aria-pressed="${S.frame===k}">${f.name}<small style="font-weight:400;opacity:.75"> · ${f.hits.join('/')} dmg</small></button>`).join('');
+ $('#matSeg').innerHTML=D.materials.map(m=>`<button type="button" class="seg-btn" data-mat="${m.id}" aria-pressed="${S.mat===m.id}">${m.name}</button>`).join('');
+ const n=nSlots();
+ $('#slots').innerHTML=`<span>Slots</span>${Array.from({length:n},(_,i)=>`<i class="${S.pw[i]?'on':''}"></i>`).join('')}<span>${S.pw.length} of ${n} used · ${D.materials[mi()].name} from ${D.materials[mi()].from}, damage ×${D.materials[mi()].mult}</span>`;
+ $('#pwGrid').innerHTML=['element','edge','knack'].map(k=>`<div class="pwh">${KIND[k]}</div><div class="pw">${D.powers.filter(p=>p.kind===k).map(p=>`<button type="button" class="pwb" data-pw="${p.id}" aria-pressed="${S.pw.includes(p.id)}">${p.name}<small>${esc(p.rank1)}</small></button>`).join('')}</div>`).join('');
+ $('#fmsg').textContent=fmsg;
+ $('#bladeArt').innerHTML=A.blade(S.frame,S.mat,S.pw,{uid:'fg',kinds});
+ $('#bladeArt').setAttribute('aria-label',`A ${D.materials[mi()].name} ${D.frames[S.frame].name} with ${S.pw.length?S.pw.map(x=>P(x).name).join(', '):'empty sockets'}`);
+ const f=D.foes.find(x=>x.id===S.target)||D.foes[0],st=stats(f),boss=f.hp>=450;
+ $('#target').innerHTML=D.foes.map(x=>`<option value="${x.id}"${x.id===f.id?' selected':''}>${esc(x.name)} (${x.note}, ${hpOf(x)} HP)</option>`).join('');
+ const cut=Math.round((1-st.t/st.t0)*100);
+ $('#readout').innerHTML=`<div><b>${st.dps.toFixed(1)}</b><span>damage a second vs ${esc(f.name)}${st.el?` (${st.el.name} ×${st.rmul})`:''}</span></div>`+
+  (boss?`<div><b>${st.t.toFixed(0)} s</b><span>hitting time; ${cut>0?cut+'% less than':'the same as'} no Powers (${st.t0.toFixed(0)} s)</span></div>`:`<div><b>${st.hits} hits</b><span>to break a ${esc(f.name)} (${st.hp} HP)</span></div>`)+
+  `<div><b>${D.frames[S.frame].reach} m</b><span>reach · poise damage ×${D.frames[S.frame].poise}${S.pw.includes('sunder')?' ×2 (Sunder)':''}</span></div>`+
+  `<div><b>${f.armor?(S.pw.some(x=>x==='sunder'||x==='pierce')?'Broken':'Blocks 25%'):'None'}</b><span>front armour${f.armor?'; Sunder or Pierce gets through':''}</span></div>`;
+ $('#barriers').innerHTML=D.barriers.map(b=>{const byT=b.tier&&mi()+1>=b.tier,byP=(b.powers||[]).filter(x=>S.pw.includes(x)),ok=byT||byP.length;const how=[b.tier?D.materials[b.tier-1].name+' or better':null,...(b.powers||[]).map(x=>P(x).name),b.ability?b.ability+' (ability)':null].filter(Boolean).join(' or ');return `<li class="${ok?'ok':'no'}"><span aria-hidden="true">${ok?'✓':'·'}</span><span>${ok?'Opens':'Not yet'}: <b>${b.name}</b><small>needs ${how}</small></span></li>`}).join('');
+ const c={Dew:0};const add=(k,v)=>c[k]=(c[k]||0)+v;
+ for(let i=1;i<=mi();i++){const m=D.materials[i];for(const [k,v] of Object.entries(m.cost))add(cap(k),v);add('Dew',m.dew)}
+ if(S.frame==='maul')add('Dew',40);
+ for(const id of S.pw){add(cap(P(id).part),D.powerRanks[0].parts);add('Dew',D.powerRanks[0].dew)}
+ const order=['Steel','Platinum','Lanternglass','Heartwood','Ash','Rime','Spark','Husk','Dew'];
+ $('#cost').innerHTML=order.filter(k=>c[k]).map(k=>`<span>${k==='Dew'?c[k]+' Dew':k+' ×'+c[k]}</span>`).join('')||'<span>Nothing: the Driftwood Blade is free</span>';
+ $('#costNote').textContent=`${S.frame==='maul'?'Plus the Maul pattern (Chapter 2 boss). ':''}Powers at rank I; rank II takes 8 parts, 1 Heartwood and 180 Dew, rank III 14 parts, 2 Heartwood and 360 Dew. Story supply covers one blade to Lanternglass, the Maul to Platinum and about six Powers to rank II or III.`;
+}
+$('#forge').addEventListener('click',e=>{
+ const fr=e.target.closest('[data-frame]')?.dataset.frame,mt=e.target.closest('[data-mat]')?.dataset.mat,pw=e.target.closest('[data-pw]')?.dataset.pw;
+ if(!fr&&!mt&&!pw)return;fmsg='';
+ if(fr)S.frame=fr;
+ if(mt){S.mat=mt;const n=nSlots();if(S.pw.length>n){const gone=S.pw.splice(n).map(x=>P(x).name);fmsg=`${D.materials[mi()].name} has ${n} slot${n>1?'s':''}: ${gone.join(', ')} came out.`}}
+ if(pw){if(S.pw.includes(pw))S.pw=S.pw.filter(x=>x!==pw);
+  else if(P(pw).kind==='element'&&S.pw.some(x=>kinds[x]==='element'))fmsg='One Element per weapon: Ember, Frost and Storm don\'t stack. Take the other one out first.';
+  else if(S.pw.length>=nSlots())fmsg=`All ${nSlots()} slot${nSlots()>1?'s are':' is'} full: take a Power out, or forge a better material.`;
+  else S.pw.push(pw)}
+ save();renderForge();
+ const sel=fr?`[data-frame="${fr}"]`:mt?`[data-mat="${mt}"]`:`[data-pw="${pw}"]`;$(sel)?.focus();
+});
+$('#target').addEventListener('change',e=>{S.target=e.target.value;save();renderForge()});
+
+/* moveset */
+$('#abil').innerHTML=D.abilities.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+$('#seeds').innerHTML=D.seeds.map(([n,d,on])=>`<span class="chip${on?' on':''}"><b>${n}</b> · ${d}</span>`).join('');
+$('#xp').innerHTML=[['Lv 1',40,'#cdeefb'],['Lv 2',80,'#8fd0ee'],['Lv 3',140,'#3fbf8f'],['Lv 4',240,'#ff8a3d']].map(([n,w,c])=>`<span style="flex:${w};background:${c}">${n}</span>`).join('');
+
+/* atlas */
+const BR=D.atlas,COST=D.atlasCost,has=k=>S.own.includes(k);
+const slots=()=>3+(has('stride.5')?1:0)+(has('weave.5')?1:0),spent=()=>S.own.reduce((s,k)=>s+COST[+k.split('.')[1]],0);
+function renderAtlas(){
+ $('#atlas').innerHTML=BR.map(b=>`<div class="lane"><div class="lname" style="--c:${b.c}"><b>${b.name}</b><span>${b.sub}</span></div><div class="nodes">${b.n.map((n,i)=>{const k=b.id+'.'+i,own=has(k),open=i===0||has(b.id+'.'+(i-1));return `<button type="button" class="node${own?' own':''}${!own&&!open?' lock':''}${S.eq.includes(k)?' eq':''}${S.sel===k?' sel':''}" style="--c:${b.c}" data-k="${k}" aria-pressed="${S.sel===k}"><small>${i===5?'Capstone':'Tier '+(i+1)} · ${COST[i]} Ink</small>${esc(n[0])}</button>`}).join('')}</div></div>`).join('');
+ const [bid,ii]=S.sel.split('.'),b=BR.find(x=>x.id===bid)||BR[0],i=+ii||0,n=b.n[i],own=has(S.sel),open=i===0||has(bid+'.'+(i-1)),eq=S.eq.includes(S.sel),full=S.eq.length>=slots();
+ $('#apanel').innerHTML=`<h3 style="color:${b.c}">${esc(n[0])}</h3><p>${esc(n[1])}</p><p class="small mute">${b.name} · ${i===5?'capstone':'tier '+(i+1)} · ${COST[i]} Ink${i?' · needs '+esc(b.n[i-1][0]):''} · ${eq?'equipped':own?'unlocked':'locked'}</p><div class="row">${own?`<button type="button" class="pri" data-a="eq"${!eq&&full?' disabled':''}>${eq?'Unequip':'Equip'}</button><button type="button" data-a="rm">Remove${i<5&&has(bid+'.'+(i+1))?' with later tiers':''}</button>`:`<button type="button" class="pri" data-a="un"${open?'':' disabled'}>Unlock for ${COST[i]} Ink</button>`}</div>${!own&&!open?`<p class="small mute" style="margin:10px 0 0">Unlock ${esc(b.n[i-1][0])} first.</p>`:''}${own&&!eq&&full?'<p class="small mute" style="margin:10px 0 0">Every slot is full: unequip a Sprig first.</p>':''}`;
+ $('#asum').innerHTML=`<b>${spent()}</b> of 78 Ink spent · <b>${S.eq.length}</b> of <b>${slots()}</b> slots used`;
+}
+$('#atlas').addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;S.sel=t.dataset.k;save();renderAtlas();$('[data-k="'+S.sel+'"]')?.focus()});
+$('#apanel').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const [bid,ii]=S.sel.split('.'),i=+ii;
+ if(a==='un')S.own.push(S.sel);
+ if(a==='rm'){S.own=S.own.filter(k=>{const [b2,j]=k.split('.');return!(b2===bid&&+j>=i)});S.eq=S.eq.filter(k=>S.own.includes(k))}
+ if(a==='eq')S.eq=S.eq.includes(S.sel)?S.eq.filter(k=>k!==S.sel):S.eq.concat(S.sel);
+ while(S.eq.length>slots())S.eq.pop();
+ save();renderAtlas();});
+$('#aReset').addEventListener('click',()=>{S.own=[...DEF.own];S.eq=[...DEF.eq];S.sel=DEF.sel;save();renderAtlas()});
+
+/* runs */
+const SEGC={Room:['#8fd0ee','#21182c'],Shrine:['#3fbf8f','#21182c'],Boss:['#ff8a3d','#21182c'],Warden:['#b4380c','#ffffff']};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const lt=l=>l.reduce((a,x)=>a+x[1],0),mx=Math.max(...D.legs.map(l=>lt(l[1])));
+$('#legs').innerHTML=D.legs.map(([n,sg])=>`<div class="leg"><div class="lh"><b>${n}</b><span>${mmss(lt(sg))}</span></div><div class="segs" style="width:${(lt(sg)/mx*100).toFixed(1)}%">${sg.map(([k,s])=>`<span class="sgm" style="flex-grow:${s};background:${SEGC[k][0]};color:${SEGC[k][1]}">${k}</span>`).join('')}</div></div>`).join('');
+$('#runTotal').textContent=mmss(D.legs.reduce((a,l)=>a+lt(l[1]),0));
+
+/* checks */
+if(CK){const ok=CK.results.filter(r=>r.ok).length;$('#figChecks').textContent=`${ok} / ${CK.results.length}`;
+ $('#cklist').innerHTML=CK.results.map(r=>`<li><span class="st${r.ok?'':' fail'}">${r.ok?'PASS':'FAIL'}</span><span><b>${esc(r.name)}</b><small>${esc(r.detail)}</small></span></li>`).join('');
+ $('#ckRun').textContent=`Last run ${CK.run}. Run it yourself: node docs/next-game/visual/check-plan.mjs`;}
+else $('#cklist').innerHTML='<li>Run node docs/next-game/visual/check-plan.mjs to generate checks.js.</li>';
+
+/* debate */
+const DEB=[['Engine','Solo, 2.5D, no fees, text scenes an assistant can edit','Godot 4.8','Unity 6, Unreal 5, Three.js'],
+ ['Simulation space','Uncharted-style set pieces need the lane to bend through depth; a 2D sim on a 3D path keeps replays exact','2D sim + 3D view ("path space")','3D physics on a locked plane'],
+ ['Hero look','Frame-by-frame is thousands of drawings solo; Spine reads as a puppet','3D toon/ink, baked sprites as the fallback','frame-by-frame, Spine'],
+ ['How we sell it','223 metroidvanias in 2026, almost none charting','"A hand-drawn action-adventure"','the Metroidvania tag, heavy backtracking'],
+ ['Uncharted\'s combat','Guns and cover fight the cozy tone and the 2D read','climbing kit, set pieces, ambush','cover shooting, guns'],
+ ['Weapons','Each frame costs ~8 animation clips','Blade + Maul, 4 materials, 1–4 slots','the Lance'],
+ ['Powers','Three failed the one-sentence rule','9 in three families','Arc, Leech, Drift Step'],
+ ['Seeds and Wicks','Powers now carry variety; runs are 15 minutes','4 seeds, 16 Wicks','2 seeds, 8 Wicks'],
+ ['Playing with friends','Netcode is out for a solo dev; Remote Play is free','Tally co-star','online co-op, PvP'],
+ ['AI in the game','Backlash, disclosure, licences; the art is the pitch','none in anything players see or hear','Meshy, Higgsfield, Suno, Udio, ElevenLabs, Stable Audio'],
+ ['Coding tools','One Godot MCP is enough','Coding-Solo/godot-mcp','hybridindie/godot-mcp'],
+ ['Backend','Steam already gives Cloud and leaderboards; a daily seed is a date hash','Neon for opt-in telemetry only','seed, leaderboard and cloud-save tables'],
+ ['Failing and set pieces','Rewind needs world snapshots; QTEs are old, clunky play','≤ 1 s respawn, playable escapes','time rewind, QTEs'],
+ ['Hints','Companions that blurt answers were criticised','Tally\'s sketches, opt-in after 90 s','automatic hints']];
+$('#deb').innerHTML=DEB.map(([q,a,w,c])=>`<tr><td>${esc(q)}</td><td>${esc(a)}</td><td class="win">${esc(w)}</td><td class="cut">${esc(c)}</td></tr>`).join('');
+
+/* roadmap */
+const W=sum(D.roadmap.map(r=>r[2])),start=new Date(2027,0,4),wk=d=>(d-start)/(7*864e5);
+$('#figWeeks').textContent=W+' weeks';
+$('#months').innerHTML=['Feb','Mar','Apr','May','Jun','Jul'].map((m,i)=>`<span style="left:${(wk(new Date(2027,i+1,1))/W*100).toFixed(1)}%">${m}</span>`).join('');
+const RMT={M0:['#8fd0ee','One greybox room, tuned movement, camera, instant restart, headless CI.','Done when a recorded run reaches the exit within ±2 ticks and restart takes ≤ 0.5 s.'],
+ M1:['#8fd0ee','Petals, the Blade combo, the Bramblet, lantern win, wilt and restart, a minimal HUD.','Done when 3 testers beat a Bramblet in under a minute.'],
+ M2:[null,'A ~10-minute isle: Glide and the climbing kit, a shrine, an arena puzzle, two foes, Old Gnarl, a forge upgrade, a path-space escape, reactive music, saves.','Done when strangers rate fun and smoothness ≥ 4/5 and it holds 60 fps on min spec.'],
+ M3:['#3fbf8f','Seeded runs from 12 rooms and 3 shrines, reward doors, 6 Wicks, the Daily Drift; ores and parts bank.','Done when the same seed always produces the same run.'],
+ M4:['#e58bb0','Store page, human capsule art, Steam Cloud and leaderboards, Steam Deck pass, opt-in telemetry.','Done when the demo build is ready (≈ '+(CK?.demo?new Date(CK.demo+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'late July 2027')+').']};
+const SUBC=['#ffd1ad','#ffbf8c','#ffad6b','#ffd1ad','#ffbf8c','#ffad6b','#ff8a3d','#ffd1ad','#ffbf8c'];
+let at=0;
+$('#rm').innerHTML=D.roadmap.map(([id,n,w])=>{const [c,sc,done]=RMT[id],s=at;at+=w;return `<div class="rm"><div class="rl"><b>${id}</b>${n}<span>${w} week${w>1?'s':''}</span></div><div class="rt"><div class="rb" style="left:${(s/W*100).toFixed(2)}%;width:${(w/W*100).toFixed(2)}%;${c?'background:'+c:''}">${c?'':D.m2.map(([l,t,x],k)=>`<i style="flex-grow:${x};background:${SUBC[k]}" title="${t}">${l}</i>`).join('')}</div></div><p class="rd">${sc} <span>${done}</span>${c?'':'<br><span>'+D.m2.map(([l,t,x])=>`${l} ${t} (${x} w)`).join(' · ')+'</span>'}</p></div>`}).join('');
+
+/* risks */
+const RISK=[['1 Scope','A solo dev and a "grand" brief: the content never ends.','The content budget is a contract; every milestone ships something playable; one room library serves both modes; a monthly velocity check.','Ship 3 chapters; Drift Runs become a free update; Early Access after chapters 1–2.'],
+ ['2 Looks like cheap 3D','The art is the pitch, and toon 3D can read as budget 3D.','The M2g blind style test before any production art; hand-drawn effects and painted cards; a human paintover of key poses.','Bake the hero to 12 fps sprites with paintover; keep 3D for foes and world.'],
+ ['3 Genre soup and system creep','Platforming, combat, puzzles, runs, a forge and set pieces pull against each other.','The one-sentence rule; barriers guard optional content only; shrines use a fixed moveset; check-plan.mjs fails if a number drifts.','Cut the Maul and 3 Powers; puzzles only in shrines; one set piece per chapter at most.'],
+ ['4 Animation volume','~74 Pip clips (climbing kit, Blade, Maul), 16 foe variants, 8 bosses.','CC0 base clips, self-capture, Cascadeur, spring bones, one rig shared by foe variants, squash and stretch in code.','Cut the Maul (−8 clips); 6 foe types with behaviour and colour variants.'],
+ ['5 Licensing and AI backlash','Asset licences, AI reputation, Steam disclosure rules.','No generative AI in anything players see or hear; a provenance ledger checked on every push; post sketch → ink → paint timelapses.','Replace any flagged asset before the store page; disclose honestly if anything remains.']];
+$('#risklist').innerHTML=RISK.map(([n,w,m,f])=>`<div class="risk"><div><b>${n}</b><br>${w}</div><div><span>Cheap mitigation</span>${m}</div><div><span>Fallback cut</span>${f}</div></div>`).join('');
+
+/* boot */
+function boot(d){
+ if(d&&typeof d==='object'&&d.frame)S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);
+ renderJourney();renderSpace();renderForge();renderAtlas();
+ hot?.snapshot?.(()=>S);
+}
+if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
+}
+</script>
+</body>
+</html>

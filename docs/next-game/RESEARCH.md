@@ -211,3 +211,64 @@ assets can prompt-inject the agent. Keep API keys in env vars with spending caps
 - Freesound: CC0/CC-BY only, never NC. Sonniss GDC 2026 bundle free (check its licence PDF). Kenney CC0 audio. ChipTone output CC0.
 - Celeste-style voice blips: one looping event per character, emotion picks a section ([src](https://www.thegamer.com/celeste-sound-designer-reveals-how-the-games-dialogue-audio-was-created/)).
 - SAG-AFTRA 2025 Interactive Media Agreement: AI replicas need consent + specific description; tiered indie agreement starts at $250k budget.
+
+---
+
+## E. Community and market check (added 2026-12-25, second pass)
+
+**Reddit could not be read from here.** reddit.com refuses this assistant's crawler (search with
+`allowed_domains: reddit.com` returns *"domains are not accessible to our user agent"*), so r/aigamedev
+was reached only through write-ups that quote it. Treat this section as second-hand.
+
+### What AI-assisted indie devs report (via write-ups of r/aigamedev and r/gamedev)
+- The working pattern is a **chain of specialised tools passing structured output to the next stage** (3D generator → Blender cleanup → code assistant → review), not one prompt making a game ([Elseland](https://www.elseland.ai/blog/ai-game-development-workflow), [Summer Engine](https://www.summerengine.com/blog/ai-tools-for-indie-game-developers); vendor blogs, UNVERIFIED as community consensus).
+- r/gamedev's December 2026 argument: AI writes good single functions but not whole games; experienced devs still review every change and keep the creative calls ([Benzinga](https://benzinga.com/markets/tech/26/12/64399776/one-developer-couldnt-build-a-game-with-ai-another-says-claude-made-a-playable-version-in-2-hours-whats-the-difference)). Matches our "AI for code, humans for content" split.
+- "Anyone can now generate stunning 3D games nobody plays" debate: looks are cheap, fun is not ([AGI Hunt](https://agihunt.info/en/e/1a29e94e87aa380cc164e99873e)). Supports gating art on feel tests (M0/M1).
+- **AI 3D in late 2026:** Meshy, Tripo, Rodin list auto-rigging; local options are TRELLIS.2 (~24 GB GPU) and Hunyuan3D 2.1, whose licence excludes some countries (EU/UK/South Korea per guides) ([AIGamer](https://www.aigamer.gg/guides/best-ai-3d-model-generators-games), [Trify3D](https://trify3d.com/blog/best-ai-3d-model-generators); UNVERIFIED). Hunyuan3D Studio paper: part-level generation, polygon generation, semantic UVs ([arXiv 2509.12815](https://web3.arxiv.org/pdf/2509.12815)).
+
+### Player sentiment and platform rules
+- Backlash keeps growing: Clair Obscur lost its Indie Game Awards wins over AI use in development; 1666: Amsterdam apologised for AI assets; Hooded Horse bans gen-AI art in contracts ([Windows Central](https://www.windowscentral.com/gaming/the-indie-game-awards-disqualifies-expedition-33-for-ai-usage), [Kotaku](https://kotaku.com/1666-amsterdam-apology-ai-assets-panache-genai-2000705525), [Kotaku](https://kotaku.com/hooded-horse-gen-ai-art-ban-4x-strategy-steam-2000658179)).
+- **Human art gets falsely accused too:** one dev changed a hand-made capsule because players thought it was AI ([Creative Bloq](https://www.creativebloq.com/3d/video-game-design/how-should-game-developers-respond-to-ai-art-accusations)). Lesson: *show the process* (sketch → ink → paint timelapses).
+- **Steam, January 2026:** the disclosure covers AI content players see or hear, *including marketing and concept assets*; behind-the-scenes efficiency tools such as coding assistants are exempt ([PC Gamer](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/), [VGC](https://www.videogameschronicle.com/news/valve-has-significantly-rewritten-steams-rules-for-how-developers-much-disclose-ai-use)). So AI-assisted code needs no tick; a public AI mood board would.
+
+### Market
+- **Metroidvania saturation:** 223 releases on Steam in 2026 through late September (+9% year on year) and 1,565 more pages announced; median price $9.99; 6.2% reach 1,000 reviews ([Steam Page Analyzer](https://www.steampageanalyzer.com/niches/metroidvania)). No metroidvania hit Steam's weekly top sellers in 2026 apart from Silksong in January ([PC Gamer](https://www.pcgamer.com/gaming-industry/steam-week-in-review-metroidvanias-are-still-coming-thick-and-fast-but-has-the-world-moved-on/)).
+- Steam releases rose 62% in 2026; co-op "friendslop" led sales for a second year ([GameDiscoverCo via gamedevreports](https://gamedevreports.substack.com/p/gamediscoverco-most-successful-new-696)).
+- **Virality is a clip:** a two-person team got 11,000+ wishlists in under 24 h from one re-edited GIF that kept only genre, hook and verbs ([How To Market A Game](https://howtomarketagame.com/2022/01/10/how-a-two-person-team-earned-11000-wishlists-with-one-reddit-post/)); 2026 tweet sample: median ~7 wishlists per 1,000 views ([HTMAG](https://howtomarketagame.com/2026/05/07/2026-tips-for-making-your-tweets-go-viral/)).
+
+### Action-puzzle references (checked)
+- **God of War (2018):** a thrown axe freezes a puzzle's gearwheel in place; the same throw opens Nornir chests and gates; the axe has two runic-attack slots (light + heavy) and a swappable pommel; upgrades need Frozen Flames ([God of War wiki](https://godofwar.fandom.com/wiki/Leviathan), [Prima](https://primagames.com/eguides/god-of-war-eguide/equipment-and-skills/weapons-and-shield/leviathan-axe), [PowerPyx](https://www.powerpyx.com/god-of-war-all-runic-attack-locations-runes/)).
+- **Prince of Persia: The Lost Crown:** yellow glow = parryable, red = unblockable (dodge); Memory Shards are screenshots pinned to the map (15 slots to start); amulets customise abilities ([GameSkinny](https://www.gameskinny.com/tips/prince-of-persia-the-lost-crown-combat-tips-guide/), [Ubisoft](https://www.ubisoft.com/en-us/game/prince-of-persia/the-lost-crown/news-updates/6cuK4uHyLd5H4mhMl5yKnE/the-first-hours)). A Lost Crown weapon forge was **not** confirmed by search, so the plan doesn't cite one.
+- **Uncharted:** the journal-as-hint-book, set-piece escapes and climbing banter are well known; not re-sourced here (UNVERIFIED in this file).
+
+---
+
+## F. The debate: every open choice argued, winner kept, loser cut
+
+Each row was argued for and against with the evidence above; **the plan now carries only the winners.**
+
+| Question | Options argued | Deciding argument | Winner | Cut from the plan |
+|---|---|---|---|---|
+| Engine | Godot 4.8 · Unity 6 · Unreal 5 · Three.js + Next | Solo, 2.5D, zero fees, text scenes an assistant can edit, web export possible | **Godot 4.8** | the other three |
+| Hero look | real-time 3D toon/ink · baked 12 fps sprites · frame-by-frame 2D · Spine cutout | Frame-by-frame is thousands of drawings solo; Spine reads as a puppet and its runtime is pinned per Godot minor | **3D toon/ink**, baked sprites kept only as the M2g fallback | frame-by-frame, Spine |
+| How we sell it | "metroidvania" · "hand-drawn action-adventure" | 223 metroidvanias in 2026, none charting but Silksong | **"A hand-drawn action-adventure where the world draws itself"**; isles, not one interconnected map | leading with the Metroidvania tag; heavy backtracking |
+| Modes | Story only · Story + Drift Runs · runs only | Runs reuse the room library and give a daily, shareable reason to return; story carries the emotion | **Story + Drift Runs** (runs are still the first cut if velocity slips) | runs-only |
+| Playing with friends | none · online co-op · local co-star | Netcode is out for a solo dev, but co-op sells; Steam Remote Play Together streams local co-op online for free | **Tally co-star** (second pad or mouse plays Tally), M5 | online co-op, PvP |
+| Weapons | one blade with tiers · 3 frames · an R&C-size armoury | The ask is steel/platinum tiers + slots; every frame costs ~8 Pip clips | **Blade + Maul**, 4 material tiers, 1–4 slots | the Lance frame (reach duplicates Thread and seeds) |
+| Powers | 12 · 9 · 6 | Elements are keys (GoW), edges are "push through", knacks add rhythm; three failed the one-sentence rule | **9**: Ember, Frost, Storm · Sunder, Pierce, Heft · Echo, Riposte, Charge | Arc (a second ranged attack), Leech (healing breaks the petal economy), Drift Step (changes Pip: a Sprig's job) |
+| Seeds | 6 · 4 | Powers now supply damage variety; deployables and homing cost AI and trivialise aim | **4**: Thornseed, Burrbomb, Pollen Puff, Sunpod | Pinecone Sentry, Dandelion Swarm |
+| Run boons | 24 Wicks · 16 | Hades-size boon lists serve 30–45-min runs; ours are 15 and Powers already vary builds | **16** (6 in M3) | 8 Wicks |
+| Atlas | keep 18 · merge into Powers | Sprigs change Pip, so they stay; the branch named "Bloom" clashed with the Bloom ability | **18 Sprigs**, branch renamed **Guard**, Tech Roll replaces Finisher Bloom | Finisher Bloom; the "Bloom" branch name |
+| Coding tools | Coding-Solo/godot-mcp · hybridindie/godot-mcp · both | One MCP is enough; the other claims ~208 tools under an unverified licence | **Coding-Solo/godot-mcp** (MIT) | hybridindie/godot-mcp |
+| AI 3D | Meshy · Tripo · TRELLIS.2 · Hunyuan3D · none | Generated topology and baked lighting fight a toon shader; Hunyuan's licence excludes regions; TRELLIS.2 needs ~24 GB; CC0 kits + CSG already cover greybox; public use needs a Steam disclosure | **None** | Meshy and every AI 3D tool |
+| AI audio placeholders | ElevenLabs MCP · Stable Audio · CC0 | Kenney CC0 + ChipTone cover placeholders at zero risk of a generated file shipping | **CC0 placeholders** | ElevenLabs, Stable Audio |
+| Video/image AI | Higgsfield · none | Inconsistent frames, a training licence on your uploads, backlash, disclosure | **None** | Higgsfield (unchanged) |
+| Music | human composer · AI · library | Lawsuits and backlash; the score is part of the pitch | **Human composer**, CC0 temp tracks | Suno, Udio |
+| Audio tech | Godot native · FMOD · Wwise | The FMOD plugin trails the engine; native stems and sections suffice | **Godot native** | FMOD, Wwise |
+| Backend | Neon for seeds, leaderboards, saves and telemetry · Steam + Neon telemetry only | Steam already gives Cloud and leaderboards; a daily seed is a hash of the date, offline | **Neon for opt-in telemetry only** (M4) | `daily_seed`, `leaderboard`, `cloud_save` tables |
+| Failing | time rewind (Sands of Time) · ≤ 1 s respawn | Rewind needs whole-world snapshots | **≤ 1 s respawn** | rewind |
+| Set pieces | QTEs · playable escapes | QTEs are the "old, clunky" play the brief bans | **Playable escapes** with checkpoints every ≤ 30 s | QTEs |
+| Hints | companion hints · opt-in sketches | Ragnarök's companions were criticised for blurting answers | **Tally's sketches, opt-in, after 90 s** | automatic hints |
+| Proof of human art | stay quiet · show the process | False AI accusations hit human art too | **Post sketch → ink → paint timelapses** (they are also the viral clip) | — |
+| Simulation space | 3D bodies on a locked plane · 2D sim drawn by a 3D view | "Uncharted in 2.5D" needs the lane to bend through depth for set pieces; a 2D sim mapped along a `Path3D` does that (the Klonoa technique) and keeps replays deterministic; one polygon makes both collision and greybox | **2D sim + 3D view ("path space")** | 3D physics on a locked plane |
+| Uncharted's combat | cover shooting · brawl + seeds + stealth ambush | Gunplay and cover fight the cozy tone and the 2D read; the climbing, set pieces and takedowns carry the feel | **Climbing kit, set pieces, ambush**; seeds stay the ranged option | cover shooting, guns |
