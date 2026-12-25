@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project DRIFT plan</title>
+<meta name="claude:search" content="A one-page visual overview of a game plan for a hand-drawn 2.5D action-platformer about a sprout spirit exploring floating sky isles. Readers scroll an illustrated sky scene, the core loop, an interactive skill-tree map, run timelines, an architecture diagram, a line-boil shader demo, a roadmap and a risk grid, and can copy their answers to seven planning questions. Also called a game design summary, pitch overview or project roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15111e);--ink:light-dark(#2a2238,#f3effa);--mute:light-dark(#5f5771,#bab2cc);--line:light-dark(#e4dfeb,#352e46);--band:light-dark(#eaf6fc,#1b1730);--sky1:light-dark(#cdeefb,#191b40);--sky2:light-dark(#8fd0ee,#2f2a62);--cloud:light-dark(#ffffff,#46427c);--cloud2:light-dark(#e2f3fb,#2c2958);--pencil:light-dark(#6c6781,#b6b0ca);--paper:light-dark(#fffdf8,#2b2542);--acc:light-dark(#b9480a,#ffa36b);--accf:#ff8a3d;--grow:light-dark(#1d8460,#62d8a6);--panel:light-dark(#ffffff,#1e1930);--stride:#1f78b8;--bloom:#c43d68;--weave:#6a4cbc;--bad:#e2675f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,ui-rounded,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .45em}
+h1{font-size:clamp(32px,5.2vw,52px);max-width:19ch}
+h2{font-size:clamp(26px,3.4vw,38px);max-width:26ch}
+h3{font-size:19px;margin:1.1em 0 .4em}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:var(--acc)}
+ul,ol{padding-left:1.2em;margin:0 0 1em}
+li{margin:.25em 0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.alt{background:var(--band)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--sky1),var(--sky2))}
+.hero .band{padding-bottom:0}
+.lede{font-size:18px}
+.next{font-weight:700;font-size:17px}
+.next b{color:var(--acc)}
+.pic{display:block;width:100%;aspect-ratio:1200/520;max-height:560px;font-family:Fredoka,Nunito,sans-serif}
+.tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;background:var(--cloud);padding:0 8px 20px;font-size:15px;line-height:1.3}
+.tags b{display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px}
+
+/* nav */
+nav.links{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links a{flex:none;padding:10px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+nav.links a:hover{background:var(--band)}
+@media(min-width:900px){nav.links{position:sticky;top:0;z-index:5}}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:8px}
+.figs div{padding:14px 14px 16px 0}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1.1 Fredoka,Nunito,sans-serif}
+.figs span{color:var(--mute);font-size:14px}
+
+/* controls */
+button,select{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accf);border-color:var(--accf);color:#2a1606}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-pressed=true].seg-btn{background:var(--ink);color:var(--bg)}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accf)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-weight:700}
+
+/* questions */
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.q .def{color:var(--mute);font-size:15px;margin:2px 0 8px}
+#copyOut{margin-top:10px;min-height:150px}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.track{position:relative;height:30px;border-radius:8px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.fill{position:absolute;inset-block:0;left:0;border-radius:8px;background:var(--accf)}
+.fill.soft{background:color-mix(in srgb,var(--accf) 40%,transparent)}
+.bars .v{display:block;font-size:14px;color:var(--mute);grid-column:2}
+
+/* loop */
+.lv{border-radius:20px;padding:14px;margin-top:10px}
+.lv>header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:6px}
+.lv>header b{font:600 22px/1.1 Fredoka,Nunito,sans-serif}
+.lv .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 16px;font-size:15px;margin-bottom:4px}
+.lv .cols span{display:block;font-weight:700;font-size:13px;color:var(--mute)}
+@media(max-width:760px){.lv .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.lv .cols{grid-template-columns:minmax(0,1fr)}.lv{padding:10px}}
+.l1{background:color-mix(in srgb,var(--weave) 12%,var(--bg))}
+.l2{background:color-mix(in srgb,var(--stride) 14%,var(--bg))}
+.l3{background:color-mix(in srgb,var(--grow) 16%,var(--bg))}
+.l4{background:color-mix(in srgb,var(--accf) 22%,var(--bg))}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700}
+
+/* seeds */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px}
+.chip.on{border-color:var(--grow)}
+.xp{display:flex;height:40px;border-radius:10px;overflow:hidden;margin:6px 0}
+.xp span{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#21182c;border-right:2px solid var(--bg)}
+.xpl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+
+/* atlas */
+.lane{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.lname b{display:block;font:600 22px/1.1 Fredoka,Nunito,sans-serif;color:var(--c)}
+.lname span{font-size:14px;color:var(--mute)}
+.nodes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.nodes::before{content:"";position:absolute;left:6%;right:6%;top:50%;border-top:3px dashed var(--line)}
+button.node{position:relative;border-radius:14px;padding:8px 6px;overflow-wrap:anywhere;hyphens:auto;text-align:center;border:2px solid var(--c);background:var(--panel);color:var(--ink);font-size:15px;line-height:1.2;min-height:66px}
+button.node small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-bottom:2px}
+button.node.own{background:var(--c);color:#fff}
+button.node.own small{color:#fff}
+button.node.lock{border-style:dashed;color:var(--mute)}
+button.node.eq{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accf)}
+button.node.sel{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:760px){.lane{grid-template-columns:minmax(0,1fr)}.nodes{grid-template-columns:repeat(3,minmax(0,1fr))}.nodes::before{display:none}}
+.apanel{border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--panel)}
+.apanel h3{margin-top:0;font-size:24px}
+#asum{font-size:17px}
+
+/* runs */
+.leg{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.lh b{display:block;font:600 18px/1.1 Fredoka,Nunito,sans-serif}
+.lh span{font-size:14px;color:var(--mute)}
+.segs{display:flex;gap:3px}
+.seg{flex-basis:0;height:46px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
+@media(max-width:560px){.leg{grid-template-columns:minmax(0,1fr);gap:4px}.lh{display:flex;gap:10px;align-items:baseline}}
+.beats{display:flex;gap:3px;margin:8px 0}
+.beats div{flex-basis:0;border-radius:8px;padding:10px 8px;font-size:14px;line-height:1.25;color:#21182c}
+.beats b{display:block;font-size:15px}
+@media(max-width:560px){.beats{flex-wrap:wrap}.beats div{flex:1 1 40%!important}}
+
+/* figure */
+figure{margin:0}
+figcaption{font-size:15px;color:var(--mute);margin-top:8px;max-width:72ch}
+.arch{min-width:760px;width:100%;height:auto;display:block}
+
+/* look */
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);margin:0}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
+ol.steps li.gate::before{content:"?";background:var(--accf);color:#2a1606}
+.boilbox{border:2px solid var(--line);border-radius:20px;padding:12px;background:var(--panel)}
+#boil{display:block;width:100%;max-width:360px;margin:0 auto;height:auto}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.ctl label{display:block;font-size:14px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+
+/* roadmap */
+.axis,.rm{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 14px;align-items:center}
+.axis .t{position:relative;height:22px;font-size:13px;color:var(--mute)}
+.axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.rm{padding:10px 0;border-top:1px solid var(--line)}
+.rl b{font:600 18px/1.1 Fredoka,Nunito,sans-serif;margin-right:6px}
+.rl span{display:block;font-size:14px;color:var(--mute)}
+.rt{position:relative;height:38px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/25.5 - 1px),var(--line) calc(100%/25.5 - 1px) calc(100%/25.5))}
+.rb{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;overflow:hidden}
+.rb i{font-style:normal;flex-basis:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#21182c;border-right:2px solid var(--bg)}
+.rd{grid-column:1/-1;font-size:15px;margin:2px 0 0;max-width:none}
+.rd span{color:var(--mute)}
+@media(max-width:640px){.axis,.rm{grid-template-columns:minmax(0,1fr)}.axis>div:first-child{display:none}}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tools h3{margin-top:0;padding-bottom:6px;border-bottom:3px solid var(--k)}
+.tools ul{list-style:none;padding:0}
+.tools li{padding:8px 0;border-bottom:1px solid var(--line);margin:0}
+.tools li b{display:block}
+.tools li span{font-size:15px;color:var(--mute)}
+
+/* risks */
+.rgrid{display:grid;grid-template-columns:7em repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 18px;font-size:14px}
+.rgrid .h{font-weight:700;color:var(--mute);align-self:end;padding:4px}
+.rgrid .c{min-height:84px;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.rgrid .c span{background:var(--panel);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:700}
+.rgrid em{font-style:normal}
+@media(max-width:560px){.rgrid{grid-template-columns:5.5em repeat(3,minmax(0,1fr))}.rgrid em{display:none}.rgrid .c{min-height:60px}}
+.sev1{background:color-mix(in srgb,var(--accf) 14%,var(--bg))}
+.sev2{background:color-mix(in srgb,var(--accf) 30%,var(--bg))}
+.sev3{background:color-mix(in srgb,var(--bad) 45%,var(--bg))}
+.risk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.risk b{font-size:16px}
+.risk span{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+@media(max-width:760px){.risk{grid-template-columns:minmax(0,1fr)}}
+
+/* agents */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 18px}
+.flow .ag{border:2px solid var(--weave);border-radius:14px;padding:8px 12px;font-size:15px;background:var(--panel)}
+.flow .to{font-weight:700;color:var(--mute)}
+.flow .out{border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;background:var(--panel)}
+footer{border-top:2px solid var(--ink)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="band"><div class="wrap">
+    <h1>Project DRIFT: a world that draws itself as Pip explores</h1>
+    <p class="lede">The plan for Klarbase's big sibling: a premium 2.5D action-platformer for PC and Steam Deck, built solo in Godot 4.8. Planning only, 25 December 2026.</p>
+    <p class="next">Your move: <b>answer the 7 questions below</b> (or keep the defaults), then start M0 in a new repo.</p>
+  </div></div>
+
+  <svg class="pic" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Three floating isles over a sea of cloud: the left one is a pencil sketch, the middle one is inked and holds Pip, a round sprout spirit in an orange scarf, with Tally the paper map floating nearby; a dashed jump arc leads to the right isle, which is fully painted with a tree, a waterfall and a glowing lantern.">
+    <defs>
+      <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86d77f"/><stop offset="1" stop-color="#4c9f59"/></linearGradient>
+      <linearGradient id="ea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98157"/><stop offset="1" stop-color="#7a4a33"/></linearGradient>
+      <linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f3ff"/><stop offset="1" stop-color="#8fd0ee" stop-opacity=".2"/></linearGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#ffd38a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd38a" stop-opacity="0"/></radialGradient>
+      <marker id="ja" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff8a3d"/></marker>
+    </defs>
+    <!-- far isles -->
+    <g fill="var(--cloud2)">
+      <path d="M90 120q45-14 90 0q-12 34-45 52q-33-18-45-52z"/>
+      <path d="M1010 84q34-10 68 0q-9 26-34 40q-25-14-34-40z"/>
+      <path d="M760 70q26-8 52 0q-7 20-26 30q-19-10-26-30z"/>
+      <path d="M360 160q22-7 44 0q-6 16-22 26q-16-10-22-26z"/>
+    </g>
+    <!-- back clouds -->
+    <path fill="var(--cloud2)" d="M0 420q60-40 120-8q50-44 120-6q60-40 130 0q60-36 120 2q60-44 130-4q60-38 120 0q70-40 130-2q60-40 120 0q60-34 110 6V520H0z"/>
+
+    <!-- isle 1: sketch -->
+    <g fill="none" stroke="var(--pencil)" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="2.2" d="M70 318Q220 290 370 318Q350 356 300 392Q250 430 228 470Q200 448 150 392Q95 360 70 318Z"/>
+      <path stroke-width="1.2" opacity=".55" d="M74 322Q222 293 366 314Q346 360 298 396Q252 432 226 466Q204 444 154 396Q97 364 74 322Z"/>
+      <path stroke-width="1.6" d="M72 318Q220 334 368 318"/>
+      <path stroke-width="1.2" opacity=".7" d="M150 360l22-14M178 380l24-16M206 402l24-16M234 400l22-16M260 378l22-14M206 430l20-14"/>
+      <path stroke-width="2" d="M300 302v-30"/>
+      <circle stroke-width="2" cx="300" cy="256" r="24"/>
+      <circle stroke-width="1.2" opacity=".55" cx="303" cy="254" r="22"/>
+      <path stroke-width="1.6" d="M128 304q8-12 18 0M156 300q6-10 14 0"/>
+    </g>
+
+    <!-- isle 2: ink -->
+    <g stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="var(--paper)" stroke-width="3.5" d="M440 282Q600 254 760 282Q735 330 680 364Q632 410 606 452Q580 420 530 362Q470 330 440 282Z"/>
+      <path fill="none" stroke-width="2.4" d="M442 282Q600 300 758 282"/>
+      <path fill="none" stroke-width="1.6" d="M520 330l20-12M548 352l22-14M576 380l22-14M604 404l20-14M640 362l22-14M670 334l18-12M600 340l18-12"/>
+      <!-- Tally -->
+      <path fill="var(--paper)" stroke-width="2.4" d="M480 170L516 160L552 172L546 210L510 218L476 204Z"/>
+      <path fill="none" stroke-width="1" opacity=".6" d="M516 160L510 218M480 188L550 191"/>
+      <path fill="none" stroke="#ff8a3d" stroke-width="2.4" stroke-dasharray="2 5" d="M488 202q12-14 22-4t26-12"/>
+      <path fill="none" stroke="#ff8a3d" stroke-width="2.6" d="M534 176l8 8M542 176l-8 8"/>
+      <circle fill="var(--ink)" stroke="none" cx="500" cy="186" r="3"/>
+      <circle fill="var(--ink)" stroke="none" cx="520" cy="187" r="3"/>
+      <path fill="none" stroke-width="1.4" stroke-dasharray="3 5" d="M546 210q30 18 40 30"/>
+    </g>
+    <!-- Pip -->
+    <ellipse cx="600" cy="270" rx="24" ry="4" fill="#2a2238" opacity=".18"/>
+    <g stroke="#2a2238" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#ff8a3d" stroke-width="1.6" d="M582 260Q566 270 548 262Q556 278 580 270Z"/>
+      <path fill="#5cc46d" stroke-width="2" d="M600 222q-6-18-22-22q4 16 22 22zM600 222q6-20 24-22q-4 18-24 22z"/>
+      <circle fill="#f3fbec" stroke-width="2.6" cx="600" cy="244" r="24"/>
+      <path fill="none" stroke="#ffffff" stroke-width="3" opacity=".8" d="M584 234q4-10 14-12"/>
+      <circle fill="#2a2238" stroke="none" cx="592" cy="242" r="3.2"/>
+      <circle fill="#2a2238" stroke="none" cx="609" cy="242" r="3.2"/>
+      <path fill="#ff8a3d" stroke-width="1.6" d="M578 256Q600 268 622 256L622 264Q600 276 578 264Z"/>
+    </g>
+    <text x="600" y="196" text-anchor="middle" font-size="20" fill="var(--ink)">Pip</text>
+    <text x="514" y="146" text-anchor="middle" font-size="20" fill="var(--ink)">Tally</text>
+
+    <!-- jump arc -->
+    <path fill="none" stroke="#ff8a3d" stroke-width="3" stroke-dasharray="9 9" marker-end="url(#ja)" d="M628 232Q770 110 900 196"/>
+
+    <!-- isle 3: paint -->
+    <circle cx="1040" cy="150" r="90" fill="url(#gl)"/>
+    <path fill="url(#wa)" d="M1102 240L1118 238L1124 452L1100 452Z"/>
+    <path fill="url(#ea)" d="M830 236Q860 286 920 318Q965 380 992 414Q1020 372 1066 320Q1124 286 1150 236Q990 252 830 236Z"/>
+    <path fill="#000" opacity=".2" d="M992 246Q1070 250 1150 236Q1124 286 1066 320Q1020 372 992 414Z"/>
+    <path fill="none" stroke="#e8b585" stroke-width="3" opacity=".8" d="M838 242Q862 284 920 316"/>
+    <path fill="url(#gr)" d="M830 236Q990 206 1150 236Q990 252 830 236Z"/>
+    <path fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" d="M830 236Q990 206 1150 236Q1124 286 1066 320Q1020 372 992 414Q965 380 920 318Q860 286 830 236Z"/>
+    <g stroke="var(--ink)" stroke-width="2.2">
+      <rect x="895" y="192" width="11" height="38" rx="3" fill="#7a4a30"/>
+      <circle cx="880" cy="190" r="20" fill="#4fa65e"/>
+      <circle cx="922" cy="188" r="22" fill="#4fa65e"/>
+      <circle cx="900" cy="172" r="30" fill="#62bf6d"/>
+      <path d="M1040 228V170" stroke-width="4"/>
+      <rect x="1027" y="140" width="26" height="32" rx="7" fill="#ffcf6b"/>
+      <path d="M1040 148q-6 8 0 16q6-8 0-16z" fill="#ff8a3d" stroke-width="1.4"/>
+    </g>
+
+    <!-- front clouds -->
+    <path fill="var(--cloud)" d="M0 470q50-34 110-6q56-38 120-4q60-40 130 2q66-36 130 0q64-38 130 2q60-40 130-2q66-34 130 2q60-40 130-2q50-30 120 4q34-12 70 4V520H0z"/>
+  </svg>
+  <div class="tags">
+    <div><b>Sketch</b>not explored yet</div>
+    <div><b>Ink</b>Pip has been here</div>
+    <div><b>Paint</b>lantern relit</div>
+  </div>
+</header>
+
+<nav class="links" aria-label="Sections">
+  <a href="#decide">Decide</a><a href="#loop">Core loop</a><a href="#moveset">Moveset</a><a href="#atlas-sec">Skill tree</a><a href="#runs">Runs</a><a href="#architecture">Architecture</a><a href="#look">Look</a><a href="#roadmap">Roadmap</a><a href="#tools">Tools</a><a href="#risks">Risks</a><a href="#agents">Agents</a>
+</nav>
+
+<main>
+<section class="band" id="decide"><div class="wrap">
+  <div class="figs">
+    <div><b>Godot 4.8</b><span>typed GDScript, 120 Hz physics</span></div>
+    <div><b>2 modes</b><span>Story isles and 15-min Drift Runs, one room library</span></div>
+    <div><b>6 · 6 · 18</b><span>abilities · seed weapons · Sprigs</span></div>
+    <div><b>26 weeks</b><span>to a public demo, solo at ~35 h a week</span></div>
+    <div><b>≈ 2029</b><span>for 1.0, or Early Access sooner</span></div>
+  </div>
+  <div class="two" style="margin-top:28px">
+    <div>
+      <h2>Seven answers decide the architecture</h2>
+      <p class="mute">Each has a default; leave a box empty to keep it. Copy your answers and paste them into the chat.</p>
+      <div id="qs"></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="pri" id="copyBtn">Copy my answers</button><span id="copyMsg" class="small mute" role="status"></span></div>
+      <textarea id="copyOut" hidden readonly aria-label="Your answers as text"></textarea>
+    </div>
+    <aside>
+      <h3 style="margin-top:0">What you'd pay people (question 5)</h3>
+      <p class="small mute">Everything else in the plan is free, CC0 or a one-off licence.</p>
+      <div class="bars" id="cash"></div>
+      <p class="small mute">Score: ~40 minutes at the 2025 indie median of about $407 per finished minute (GameSoundCon survey). Art: estimate, unverified.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band alt" id="loop"><div class="wrap">
+  <h2>Loops inside loops: every scale ends in something you can see</h2>
+  <p>Win and fail are always on screen. Progress is never zero: a lost run still banks its Ink.</p>
+  <div class="lv l1"><header><b>Meta</b><span class="mute">hours</span></header>
+    <div class="cols"><div><span>Do</span>Spend Ink on the Atlas, evolve seeds, read Pages, unlock biomes</div><div><span>Reward</span>New verbs, new rooms in the run pool, story beats</div><div><span>Win</span>Chapter finale; Tally's map fills in</div><div><span>Fail</span>None. Nothing is lost.</div></div>
+    <div class="lv l2"><header><b>Isle or run</b><span class="mute">10–15 min</span></header>
+      <div class="cols"><div><span>Do</span>Rooms → the isle's Wildcard climax → boss or Warden</div><div><span>Reward</span>Ink, a story ability, Wick picks in runs</div><div><span>Win</span>Lantern relit: colour floods the isle</div><div><span>Fail</span>A run ends at 0 petals; Ink is still banked</div></div>
+      <div class="lv l3"><header><b>Room</b><span class="mute">45–90 s</span></header>
+        <div class="cols"><div><span>Do</span>Read it, solve it (fight, puzzle or traverse), pick an exit</div><div><span>Reward</span>Dew, a Page, a Petal Seed (4 = +1 max petal)</div><div><span>Win</span>The room inks into colour with a chime</div><div><span>Fail</span>0 petals: Pip wilts into pencil lines, back at the Sprout-post within 1 s</div></div>
+        <div class="lv l4"><header><b>Moment</b><span class="mute">5–30 s</span></header>
+          <div class="cols"><div><span>Do</span>Run, jump, glide, dash, thread, strike, fire a seed, push</div><div><span>Reward</span>Dew shower, seed XP, ink spreads where you walk</div><div><span>Win</span>A foe bursts into petals; a gate clunks open</div><div><span>Fail</span>A petal flies off, 0.08 s hit-stop, red ink flash</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="moveset"><div class="wrap">
+  <h2>Every ability is a way to move, a way to fight and a puzzle key</h2>
+  <p>Always available: run, variable jump, wall slide and wall jump, a 3-hit combo with up and down strikes (down-strike pogo), push, and firing seeds (right stick or mouse).</p>
+  <table class="stack">
+    <thead><tr><th>Ability</th><th>Unlocks</th><th>Moving</th><th>Fighting</th><th>Puzzles</th></tr></thead>
+    <tbody id="abil"></tbody>
+  </table>
+  <div class="two" style="margin-top:26px">
+    <div>
+      <h3>Six seed weapons that level up as you use them</h3>
+      <p class="mute small">Highlighted: the two in the vertical slice.</p>
+      <div class="chips" id="seeds"></div>
+    </div>
+    <div>
+      <h3>Seed XP to level 5, then it evolves</h3>
+      <div class="xp" id="xp"></div>
+      <div class="xpl"><span>0 XP</span><span>500 XP: evolved</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="atlas-sec"><div class="wrap">
+  <h2>The Atlas: 18 Sprigs that change how a move works, never +3% stats</h2>
+  <p>Unlock Sprigs with Ink, equip 3 at a time (5 after the Stride and Weave capstones), and swap free at any Sprout-post. Shrines turn Sprigs off, so every puzzle has one known moveset. Click any Sprig.</p>
+  <div id="atlas"></div>
+  <div class="two" style="margin-top:18px">
+    <div class="apanel" id="apanel" aria-live="polite"></div>
+    <div>
+      <p id="asum"></p>
+      <div class="row"><button type="button" id="aReset">Reset the sample loadout</button></div>
+      <p class="small mute" style="margin-top:10px">Starts with a sample mid-game loadout. All 18 cost 78 Ink in total; about 100 Ink is earnable, so the tree completes near the end of the story.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="runs"><div class="wrap">
+  <h2>A Drift Run is three legs in about <span id="runTotal">15:00</span></h2>
+  <p>Hand-made rooms on a designed route (the Dead Cells approach). Each exit offers two doors that show their reward: Dew, a Wick, seed XP, a Page or a Petal Seed shard. "Boss" is a mini-boss, and each one ends with a pick of 1 of 3 Wicks.</p>
+  <div id="legs"></div>
+  <h3>A story isle follows four beats over 8–10 rooms</h3>
+  <div class="beats" id="beats"></div>
+  <p class="small mute">Checkpoint every 1–2 rooms · one optional shrine · one vista where the camera pulls out to about 1.6× · boss retries start at the arena door.</p>
+</div></section>
+
+<section class="band alt" id="architecture"><div class="wrap">
+  <h2>Dependencies point down; gameplay talks up only through one bus</h2>
+  <figure>
+    <div class="scroll">
+      <svg class="arch" viewBox="0 0 1000 548" role="img" aria-label="Layered architecture: ui and AudioDirector at the top listen to the Events bus; gameplay emits to Events and receives intents from InputRouter; gameplay uses systems, which load data and call the pure core. A dashed red line marks that ui never talks to gameplay directly." font-family="Nunito, sans-serif" font-size="15" fill="currentColor">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g stroke="currentColor" stroke-width="2">
+          <rect x="20" y="20" width="300" height="66" rx="12" fill="var(--panel)"/>
+          <rect x="680" y="20" width="300" height="66" rx="12" fill="var(--panel)"/>
+          <rect x="20" y="140" width="960" height="46" rx="23" fill="var(--band)"/>
+          <rect x="20" y="240" width="620" height="78" rx="12" fill="var(--panel)"/>
+          <rect x="700" y="240" width="280" height="78" rx="12" fill="var(--panel)"/>
+          <rect x="20" y="372" width="960" height="60" rx="12" fill="var(--panel)"/>
+          <rect x="20" y="474" width="460" height="56" rx="12" fill="var(--panel)"/>
+          <rect x="520" y="474" width="460" height="56" rx="12" fill="var(--panel)" stroke="#ff8a3d" stroke-width="4"/>
+        </g>
+        <g font-weight="700">
+          <text x="170" y="50" text-anchor="middle">ui/</text>
+          <text x="830" y="50" text-anchor="middle">AudioDirector</text>
+          <text x="500" y="169" text-anchor="middle">Events: the signal bus</text>
+          <text x="330" y="272" text-anchor="middle">Gameplay</text>
+          <text x="840" y="272" text-anchor="middle">InputRouter</text>
+          <text x="500" y="398" text-anchor="middle">systems/ (autoloads)</text>
+          <text x="250" y="500" text-anchor="middle">data/</text>
+          <text x="750" y="500" text-anchor="middle">core/</text>
+        </g>
+        <g font-size="14" opacity=".8">
+          <text x="170" y="72" text-anchor="middle">HUD · menus · Atlas screen</text>
+          <text x="830" y="72" text-anchor="middle">buses · stems · 34 sound events</text>
+          <text x="330" y="298" text-anchor="middle">actors · world · puzzles · camera</text>
+          <text x="840" y="298" text-anchor="middle">one IntentFrame per 120 Hz tick</text>
+          <text x="500" y="420" text-anchor="middle">Game (flow) · Save · Settings · SceneRouter · Debug</text>
+          <text x="250" y="520" text-anchor="middle">.tres defs: Sprigs, foes, rooms</text>
+          <text x="750" y="520" text-anchor="middle">pure GDScript: rules · economy · run gen · saves</text>
+        </g>
+        <g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ah)">
+          <path d="M240 140V90"/>
+          <path d="M830 140V90"/>
+          <path d="M330 240V190"/>
+          <path d="M700 279H646"/>
+          <path d="M330 318V368"/>
+          <path d="M250 432V470"/>
+          <path d="M750 432V470"/>
+        </g>
+        <g font-size="14">
+          <text x="250" y="120">updates</text>
+          <text x="840" y="120">cues</text>
+          <text x="340" y="220">emits</text>
+          <text x="673" y="268" text-anchor="middle">intents</text>
+          <text x="340" y="348">save · flow</text>
+          <text x="260" y="456">loads</text>
+          <text x="760" y="456">calls</text>
+        </g>
+        <path d="M80 86V240" stroke="var(--bad)" stroke-width="3" stroke-dasharray="8 7" fill="none"/>
+        <circle cx="80" cy="113" r="13" fill="var(--panel)" stroke="var(--bad)" stroke-width="3"/>
+        <path d="M74 107l12 12M86 107l-12 12" stroke="var(--bad)" stroke-width="3"/>
+        <text x="100" y="118" font-size="14" font-weight="700" fill="var(--bad)">never direct</text>
+      </svg>
+    </div>
+    <figcaption>core/ imports nothing outside itself, which is Klarbase's @klar/core rule reborn: the game, its tests and its tools can't disagree about the rules. Gameplay never plays a sound or touches the HUD; it emits an event, and a lint fails the build if anything crosses a line.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="look"><div class="wrap">
+  <h2>3D under the hood, hand-drawn on screen</h2>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><div><b>Model in Blender</b> (free). Pip is a chibi biped so humanoid animation clips retarget onto it.</div></li>
+        <li><div><b>Animate</b> from Quaternius's free CC0 clips, film your own moves with Rokoko Vision (free), polish in Cascadeur Indie (about $8 a month). Key poses first, in-betweens last.</div></li>
+        <li><div><b>Move</b> with real-time blending at 120 Hz for fluid motion; the scarf and leaf ears swing on spring bones.</div></li>
+        <li><div><b>Shade</b> with a 2–3 band toon ramp, an ink outline, line boil at about 10 fps, paper grain, and the sketch → ink → paint reveal.</div></li>
+        <li><div><b>Paint the world</b> as backdrop cards at 3–5 real depths, so parallax comes free and the camera can swing ±15°.</div></li>
+        <li><div><b>Draw the effects</b> by hand at 12 fps in Krita: slashes, dust, impacts. The most "hand-drawn" per hour of work.</div></li>
+        <li class="gate"><div><b>Style test at M2g.</b> Ten blind testers judge three frames: A, real-time toon + ink + boil; B, the hero baked to 12 fps sprites with a human paintover; C, A with a hand-drawn face. Swapping to B is a visual-scene swap, not a rewrite.</div></li>
+      </ol>
+    </div>
+    <figure class="boilbox">
+      <svg id="boil" viewBox="0 0 300 300" role="img" aria-label="Pip drawn with a line-boil effect: the outline jitters a little several times a second, in sketch, ink or paint style."></svg>
+      <div class="modes" role="group" aria-label="Style">
+        <button type="button" class="seg-btn" data-m="sketch">Sketch</button>
+        <button type="button" class="seg-btn" data-m="ink">Ink</button>
+        <button type="button" class="seg-btn" data-m="paint">Paint</button>
+      </div>
+      <div class="ctl">
+        <div><label for="fps">Boil speed</label>
+          <select id="fps"><option value="0">Off</option><option value="6">6 fps</option><option value="8">8 fps</option><option value="10">10 fps</option><option value="12">12 fps (on twos)</option><option value="24">24 fps (on ones)</option></select></div>
+        <div><label for="amp">Wobble: <span id="ampV">3</span> px</label><input type="range" id="amp" min="0" max="6" step="0.5" value="3"></div>
+      </div>
+      <figcaption>Line boil: each outline point jumps to a new noise offset a few times a second, so the ink looks freshly drawn while the motion stays smooth. <span id="rmNote"></span></figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="wrap">
+  <h2>Six months to a demo, then the long middle</h2>
+  <p class="small mute">Assumes a 4 January 2027 start and ~35 hours a week. Each bar is one focused task to prompt.</p>
+  <div class="axis"><div></div><div class="t" id="months"></div></div>
+  <div id="rm"></div>
+  <p style="margin-top:16px"><b>Then:</b> aim the demo at the October 2027 Steam Next Fest (June's registration closes 25 April, too tight, and each game gets one Next Fest). M5 production runs 18–24 months of chapters to a 1.0 around 2029, or Early Access once chapters 1–2 land.</p>
+</div></section>
+
+<section class="band" id="tools"><div class="wrap">
+  <h2>What to use, what to limit, what to skip</h2>
+  <div class="tools">
+    <div style="--k:var(--grow)"><h3>Use</h3><ul>
+      <li><b>Godot 4.8 + typed GDScript</b><span>MIT, no fees; text scene files an AI assistant can edit</span></li>
+      <li><b>Quaternius animation library</b><span>CC0, 250+ clips, tested in Godot: the base</span></li>
+      <li><b>Rokoko Vision + Cascadeur Indie</b><span>free self-capture; physics-plausible polish for ~$8/mo</span></li>
+      <li><b>Blender and Krita</b><span>free modelling and painting</span></li>
+      <li><b>Coding-Solo/godot-mcp</b><span>MIT; lets the assistant run and debug the game</span></li>
+      <li><b>Godot's built-in audio</b><span>stems and bar-synced transitions, no middleware</span></li>
+    </ul></div>
+    <div style="--k:var(--accf)"><h3>Use with limits</h3><ul>
+      <li><b>Mixamo</b><span>blocking only; raw files can't be redistributed</span></li>
+      <li><b>Meshy</b><span>props and greybox on a paid tier; free output needs attribution</span></li>
+      <li><b>ElevenLabs MCP, Stable Audio 3</b><span>placeholder sound only; disclose on Steam if any ships</span></li>
+      <li><b>dxu/wobble-fx</b><span>an MIT water-shader lab, not a wobble effect: water rooms only</span></li>
+      <li><b>hybridindie/godot-mcp</b><span>live-editor control, after you read its code</span></li>
+      <li><b>Neon</b><span>from M4: opt-in balancing data, daily seeds, web leaderboards, in a new project</span></li>
+    </ul></div>
+    <div style="--k:var(--bad)"><h3>Skip</h3><ul>
+      <li><b>Higgsfield</b><span>video models can't make consistent sprite frames; it trains on your uploads and outputs</span></li>
+      <li><b>Suno and Udio</b><span>label lawsuits; unclear ownership, Udio downloads disabled</span></li>
+      <li><b>Blender MCP on your own machine</b><span>runs any Python it's given; two 2026 security flaws</span></li>
+      <li><b>Closed-source paid Godot MCPs</b><span>full editor access with code you can't read</span></li>
+      <li><b>PixelLab</b><span>pixel-art output, wrong look for this game</span></li>
+      <li><b>AI art, music or voice in the shipped game</b><span>for a hand-drawn indie the art is the pitch</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="risks"><div class="wrap">
+  <h2>Scope is the risk that ends solo games; it gets the hardest guardrails</h2>
+  <div class="rgrid" role="img" aria-label="Risks by likelihood and impact: Scope is high likelihood and fatal; Animation volume is high likelihood, medium impact; Looks cheap, Genre soup and Licensing are medium likelihood, high impact.">
+    <div></div><div class="h">Medium impact</div><div class="h">High impact</div><div class="h">Fatal</div>
+    <div class="h">High likelihood</div><div class="c sev2"><span title="Animation volume">4<em> Animation volume</em></span></div><div class="c sev2"></div><div class="c sev3"><span title="Scope">1<em> Scope</em></span></div>
+    <div class="h">Medium likelihood</div><div class="c sev1"></div><div class="c sev2"><span title="Looks cheap">2<em> Looks cheap</em></span><span title="Genre soup">3<em> Genre soup</em></span><span title="Licensing">5<em> Licensing</em></span></div><div class="c sev2"></div>
+  </div>
+  <div id="risklist"></div>
+</div></section>
+
+<section class="band" id="agents"><div class="wrap">
+  <h2>Four researchers planned it; one lead per task builds it</h2>
+  <h3>How this plan was made</h3>
+  <div class="flow">
+    <span class="ag">Engine, AI tools, Steam rules</span><span class="ag">Art and animation</span><span class="ag">Design and feel</span><span class="ag">Music and sound</span>
+    <span class="to">→</span><span class="out">One synthesis pass → PLAN.md + RESEARCH.md</span>
+  </div>
+  <h3>How it gets built</h3>
+  <p>One lead session owns each milestone task and merges it. It may run 2–3 specialists at once, each in its own worktree on its own folders. No helper for jobs under about an hour.</p>
+  <table class="stack">
+    <thead><tr><th>Specialist</th><th>Owns</th><th>Never touches</th></tr></thead>
+    <tbody>
+      <tr><td>gameplay</td><td>actors/, systems/, core/, camera/</td><td>assets/, audio/</td></tr>
+      <tr><td>content</td><td>world/, data/, puzzles/, replays</td><td>shaders</td></tr>
+      <tr><td>techart</td><td>fx/, asset import settings, visual scenes</td><td>gameplay scripts</td></tr>
+      <tr><td>audio</td><td>audio/, events.tres</td><td>everything else</td></tr>
+      <tr><td>qa</td><td>runs tests, replays and performance captures; reports</td><td>edits nothing</td></tr>
+    </tbody>
+  </table>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>Full detail: <a href="https://github.com/TanmoyP/klarbase/blob/claude/kind-cori-vj57di/docs/next-game/PLAN.md">PLAN.md</a> and the sourced <a href="https://github.com/TanmoyP/klarbase/blob/claude/kind-cori-vj57di/docs/next-game/RESEARCH.md">RESEARCH.md</a>, on the klarbase branch claude/kind-cori-vj57di.</p>
+  <p class="small mute">Research notes mark facts from secondary sources as unverified; re-check those before spending money. "DRIFT" is a working codename, not a title.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hot=window.claude?.hot;
+const DEF={q:{},own:['stride.0','stride.1','bloom.0','bloom.1','weave.0'],eq:['stride.0','bloom.1','weave.0'],sel:'stride.2',fps:10,amp:3,mode:'ink'};
+let S=JSON.parse(JSON.stringify(DEF));
+const save=()=>{try{localStorage.setItem('drift-plan-q',JSON.stringify(S.q))}catch(e){}hot?.snapshot?.(()=>S)};
+
+/* questions */
+const QS=[
+ ['Character rendering','Real-time 3D toon/ink characters, or true 2D sprites?','real-time 3D toon/ink, with the M2g style test as the way out'],
+ ['Web build','Is a web build a v1 requirement, or a later demo?','a later demo; PC and Steam Deck ship first'],
+ ['New repository','A new repo, carrying over Pip and the sky isles?','yes: klarbase-drift; Klarbase stays the free web game'],
+ ['Price and length','What price and how long a story?','$19.99, a 6–8 hour story plus Drift Runs'],
+ ['Money for people','What can you pay a composer and artists?','about $20–30k over two years (see the bars)'],
+ ['Difficulty','Forgiving or punishing?','easy to finish, hard to master, with assist options'],
+ ['Runs in the demo','Must Drift Runs be in the first public demo?','no: a Story slice plus one Drift Run teaser']];
+$('#qs').innerHTML=QS.map((q,i)=>`<div class="q"><label for="q${i+1}">${i+1}. ${q[0]}: ${q[1]}</label><p class="def">Default: ${q[2]}.</p><input type="text" id="q${i+1}" autocomplete="off" placeholder="Leave empty to keep the default"></div>`).join('');
+$('#qs').addEventListener('input',e=>{if(e.target.id){S.q[e.target.id]=e.target.value;save()}});
+$('#copyBtn').addEventListener('click',()=>{
+ const txt='My answers to the DRIFT plan questions:\n'+QS.map((q,i)=>{const v=(S.q['q'+(i+1)]||'').trim();return `${i+1}. ${q[0]}: ${v||'default ('+q[2]+')'}`}).join('\n');
+ const out=$('#copyOut'),msg=$('#copyMsg');
+ const fallback=()=>{out.hidden=false;out.value=txt;out.focus();out.select();msg.textContent='Copying is blocked here: the text is selected below, copy it yourself.'};
+ try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Copied. Paste it into the chat.';out.hidden=true},fallback)}catch(e){fallback()}
+});
+
+/* cash bars */
+const CASH=[['Original score',16000,16000,'≈ $16k for ~40 min as stems'],['Key art + hero paintover',5000,8000,'$5–8k'],['Sound-effect packs',1000,1000,'≈ $1k'],['Tool subscriptions',300,300,'≈ $300 a year (Cascadeur, Meshy)']];
+$('#cash').innerHTML=CASH.map(([n,a,b,l])=>`<div class="b"><span>${n}</span><div class="track"><div class="fill soft" style="width:${b/160}%"></div><div class="fill" style="width:${a/160}%"></div></div><span class="v">${l}</span></div>`).join('');
+
+/* abilities */
+const AB=[['Dash','Prologue','Burst; one air dash','0.1 s of invulnerability; cancels recovery','Blows light pieces one cell'],
+ ['Glide','Ch 1 · Rootshelf','Slow fall; ride gusts','Floating air-dodge','Weighs nothing, so plates stay up'],
+ ['Thread','Ch 2 · Saltglass','Swing from anchors','Yank shields; pull small foes','Pull crates and levers from range'],
+ ['Root','Ch 3 · Thunderspire','Break brittle floors','Stagger heavies; shockwave','Weighs 2: tilts scales, holds plates'],
+ ['Bloom','Ch 4 · Lantern Quay','Grow a 6 s vine foothold','Blocks projectiles','Temporary bridge; counterweight'],
+ ['Fold','Ch 5 · The Hush','Place a portal pair','Redirect projectiles','Klarbase arches, placed by you']];
+$('#abil').innerHTML=AB.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* seeds */
+const SEEDS=[['Thornseed','spread',1],['Burrbomb','lobbed blast',1],['Pollen Puff','stun cloud',0],['Sunpod','charged pierce',0],['Pinecone Sentry','turret',0],['Dandelion Swarm','homing',0]];
+$('#seeds').innerHTML=SEEDS.map(([n,d,on])=>`<span class="chip${on?' on':''}"><b>${n}</b> · ${d}</span>`).join('');
+const XP=[['Lv 1',40,'#cdeefb'],['Lv 2',80,'#8fd0ee'],['Lv 3',140,'#3fbf8f'],['Lv 4',240,'#ff8a3d']];
+$('#xp').innerHTML=XP.map(([n,w,c])=>`<span style="flex:${w};background:${c}">${n}</span>`).join('');
+
+/* atlas */
+const BR=[
+ {id:'stride',name:'Stride',sub:'how Pip moves',c:'var(--stride)',n:[['Flutter','Tap jump while gliding for one extra flap.'],['Slipstream','A dash leaves a gust that lifts you.'],['Pogo Chain','Every pogo refreshes your dash.'],['Landing Roll','No recovery after a hard landing.'],['Wall Kick','Wall jumps fling a burr.'],['Swift Lantern','Sprint after 2 s of running. Opens equip slot 4.']]},
+ {id:'bloom',name:'Bloom',sub:'how Pip fights',c:'var(--bloom)',n:[['Finisher Bloom','The combo finisher bursts into petals.'],['Parry','A 0.15 s parry window.'],['Thorn Mail','Getting hurt sprays thorns.'],['Seed Spin','Fire seeds while dashing.'],['Sap Drink','Kills refill seed ammo.'],['Second Bloom','One revive per isle or run.']]},
+ {id:'weave',name:'Weave',sub:'how Pip explores',c:'var(--weave)',n:[['Tally Ping','Secrets hum when you are near.'],['Long Thread','+2 m of thread; yank heavier foes.'],['Fold Echo','Arches last twice as long.'],['Bloom Bridge','Vines spread sideways.'],['Dew Gust','Dew flies to you.'],['Cartographer','See room types before choosing a Drift exit. Opens equip slot 5.']]}];
+const COST=[1,2,3,4,6,10];
+const has=k=>S.own.includes(k);
+const slots=()=>3+(has('stride.5')?1:0)+(has('weave.5')?1:0);
+const spent=()=>S.own.reduce((s,k)=>s+COST[+k.split('.')[1]],0);
+function renderAtlas(){
+ $('#atlas').innerHTML=BR.map(b=>`<div class="lane"><div class="lname" style="--c:${b.c}"><b>${b.name}</b><span>${b.sub}</span></div><div class="nodes">${b.n.map((n,i)=>{const k=b.id+'.'+i,own=has(k),open=i===0||has(b.id+'.'+(i-1));return `<button type="button" class="node${own?' own':''}${!own&&!open?' lock':''}${S.eq.includes(k)?' eq':''}${S.sel===k?' sel':''}" style="--c:${b.c}" data-k="${k}" aria-pressed="${S.sel===k}"><small>${i===5?'Capstone':'Tier '+(i+1)} · ${COST[i]} Ink</small>${esc(n[0])}</button>`}).join('')}</div></div>`).join('');
+ const [bid,ii]=S.sel.split('.'),b=BR.find(x=>x.id===bid)||BR[0],i=+ii||0,n=b.n[i],own=has(S.sel),open=i===0||has(bid+'.'+(i-1)),eq=S.eq.includes(S.sel),full=S.eq.length>=slots();
+ $('#apanel').innerHTML=`<h3 style="color:${b.c}">${esc(n[0])}</h3><p>${esc(n[1])}</p><p class="small mute">${b.name} · ${i===5?'capstone':'tier '+(i+1)} · ${COST[i]} Ink${i?' · needs '+esc(b.n[i-1][0]):''} · ${eq?'equipped':own?'unlocked':'locked'}</p><div class="row">${own?`<button type="button" class="pri" data-a="eq"${!eq&&full?' disabled':''}>${eq?'Unequip':'Equip'}</button><button type="button" data-a="rm">Remove${i<5&&has(bid+'.'+(i+1))?' with later tiers':''}</button>`:`<button type="button" class="pri" data-a="un"${open?'':' disabled'}>Unlock for ${COST[i]} Ink</button>`}</div>${!own&&!open?`<p class="small mute" style="margin:10px 0 0">Unlock ${esc(b.n[i-1][0])} first.</p>`:''}${own&&!eq&&full?'<p class="small mute" style="margin:10px 0 0">Every slot is full: unequip a Sprig first.</p>':''}`;
+ $('#asum').innerHTML=`<b>${spent()}</b> of 78 Ink spent · <b>${S.eq.length}</b> of <b>${slots()}</b> slots used`;
+}
+$('#atlas').addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;S.sel=t.dataset.k;save();renderAtlas();$('[data-k="'+S.sel+'"]')?.focus()});
+$('#apanel').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const [bid,ii]=S.sel.split('.'),i=+ii;
+ if(a==='un')S.own.push(S.sel);
+ if(a==='rm'){S.own=S.own.filter(k=>{const [b2,j]=k.split('.');return!(b2===bid&&+j>=i)});S.eq=S.eq.filter(k=>S.own.includes(k))}
+ if(a==='eq')S.eq=S.eq.includes(S.sel)?S.eq.filter(k=>k!==S.sel):S.eq.concat(S.sel);
+ while(S.eq.length>slots())S.eq.pop();
+ save();renderAtlas();});
+$('#aReset').addEventListener('click',()=>{S.own=[...DEF.own];S.eq=[...DEF.eq];S.sel=DEF.sel;save();renderAtlas()});
+
+/* runs */
+const LEG=[['Room',45],['Room',45],['Room',45],['Room',45],['Shrine',50],['Boss',50]];
+const LEGS=[['Leg 1',LEG],['Leg 2',LEG],['Leg 3',[['Room',45],['Room',45],['Room',45],['Shrine',50],['Warden',135]]]];
+const SEGC={Room:['#8fd0ee','#21182c'],Shrine:['#3fbf8f','#21182c'],Boss:['#ff8a3d','#21182c'],Warden:['#b4380c','#ffffff']};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const lt=l=>l.reduce((a,x)=>a+x[1],0),mx=Math.max(...LEGS.map(l=>lt(l[1])));
+$('#legs').innerHTML=LEGS.map(([n,sg])=>`<div class="leg"><div class="lh"><b>${n}</b><span>${mmss(lt(sg))}</span></div><div class="segs" style="width:${(lt(sg)/mx*100).toFixed(1)}%">${sg.map(([k,s])=>`<span class="seg" style="flex-grow:${s};background:${SEGC[k][0]};color:${SEGC[k][1]}">${k}</span>`).join('')}</div></div>`).join('');
+$('#runTotal').textContent=mmss(LEGS.reduce((a,l)=>a+lt(l[1]),0));
+const BEATS=[['Introduce','rooms 1–2: meet the Wildcard safely',2,'#cdeefb'],['Develop','rooms 3–5: combine it with what you know',3,'#8fd0ee'],['Twist','rooms 6–7: it changes the rules',2,'#ffc59b'],['Conclude','rooms 8–9: master it, then boss or lantern',2,'#ff8a3d']];
+$('#beats').innerHTML=BEATS.map(([n,d,w,c])=>`<div style="flex-grow:${w};background:${c}"><b>${n}</b>${d}</div>`).join('');
+
+/* roadmap */
+const W=25.5,start=new Date(2027,0,4),wk=d=>(d-start)/(7*864e5);
+$('#months').innerHTML=['Feb','Mar','Apr','May','Jun','Jul'].map((m,i)=>`<span style="left:${(wk(new Date(2027,i+1,1))/W*100).toFixed(1)}%">${m}</span>`).join('');
+const RM=[['M0','Walking skeleton','1 week',0,1,'#8fd0ee','One greybox room, tuned movement, camera, instant restart, headless CI.','Done when a recorded run reaches the exit within ±2 ticks, restart takes ≤ 0.5 s and no frame takes over 33 ms.'],
+ ['M1','Core loop','2 weeks',1,2,'#8fd0ee','Petals, a 3-hit combo, the Bramblet, lantern win, wilt and restart, a minimal HUD.','Done when win and loss flows pass their tests, no UI string is hardcoded, and 3 testers beat a Bramblet in under a minute.'],
+ ['M2','Vertical slice','12½ weeks',3,12.5,null,'A ~10-minute isle: Glide, a shrine, two foes, Old Gnarl, reactive music, saves.','Done when strangers rate fun and smoothness ≥ 4/5, it holds 60 fps on min spec, and 10 sessions end with 0 crashes.'],
+ ['M3','Drift Runs','4 weeks',15.5,4,'#3fbf8f','Seeded runs from 12 rooms and 3 shrines, reward doors, 6 Wicks, the Daily Drift.','Done when the same seed always produces the same run (hash test).'],
+ ['M4','Demo + Steam','6 weeks',19.5,6,'#e58bb0','Store page, human capsule art, Steam Cloud and leaderboards, Steam Deck pass, opt-in telemetry.','Done when the demo build is ready (≈ early July 2027).']];
+const SUB=[['a','Moveset II',1.5],['b','Shrine kit',2],['c','Combat II + Old Gnarl',2],['d','Juice + camera',1],['e','Audio',1],['f','Save, settings, text keys',1],['g','Look-dev + style test',3],['h','Story scenes',1]];
+const SUBC=['#ffd1ad','#ffbf8c','#ffad6b','#ffd1ad','#ffbf8c','#ffad6b','#ff8a3d','#ffd1ad'];
+$('#rm').innerHTML=RM.map(([id,n,dur,s,w,c,sc,done])=>`<div class="rm"><div class="rl"><b>${id}</b>${n}<span>${dur}</span></div><div class="rt"><div class="rb" style="left:${(s/W*100).toFixed(2)}%;width:${(w/W*100).toFixed(2)}%;${c?'background:'+c:''}">${c?'':SUB.map(([l,t,x],k)=>`<i style="flex-grow:${x};background:${SUBC[k]}" title="${t}">${l}</i>`).join('')}</div></div><p class="rd">${sc} <span>${done}</span>${c?'':'<br><span>'+SUB.map(([l,t,x])=>`${l} ${t} (${x} w)`).join(' · ')+'</span>'}</p></div>`).join('');
+
+/* risks */
+const RISK=[['1 Scope','A solo dev and a "grand" brief: the content never ends.','The content budget is a contract; every milestone ships something playable; one room library serves both modes; a monthly velocity check.','Ship 3 chapters; Drift Runs become a free update; Early Access after chapters 1–2.'],
+ ['2 Looks like cheap 3D','The art is the pitch, and toon 3D can read as budget 3D.','The M2g blind style test before any production art; hand-drawn effects and painted cards; a human paintover of key poses.','Bake the hero to 12 fps sprites with paintover; keep 3D for foes and world.'],
+ ['3 Genre soup','Platforming, combat, puzzles and runs pull against each other; Sprigs break puzzles.','One main focus per room; shrines use a fixed moveset; every room has a base-moveset replay; feel gates at M0 and M1.','3 seeds instead of 6; 9 Sprigs instead of 18; puzzles only in optional shrines.'],
+ ['4 Animation volume','About 60 Pip clips, 16 foe variants, 8 bosses.','CC0 base clips, self-capture, Cascadeur, spring bones, one rig shared by foe variants, squash and stretch in code.','6 foe types with behaviour and colour variants; bosses reuse arena mechanics.'],
+ ['5 Licensing and AI backlash','Asset licences, AI reputation, Steam disclosure rules.','A provenance ledger checked on every push; no AI in shipped art, music or voice; human key art and composer.','Replace any flagged asset before the store page; disclose honestly if anything remains.']];
+$('#risklist').innerHTML=RISK.map(([n,w,m,f])=>`<div class="risk"><div><b>${n}</b><br>${w}</div><div><span>Cheap mitigation</span>${m}</div><div><span>Fallback cut</span>${f}</div></div>`).join('');
+
+/* line boil */
+const BX=$('#boil'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+const hsh=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)-.5};
+const ring=(cx,cy,rx,ry,r,n)=>Array.from({length:n},(_,i)=>{const t=i/n*Math.PI*2,c=Math.cos(r),s=Math.sin(r),x=Math.cos(t)*rx,y=Math.sin(t)*ry;return[cx+x*c-y*s,cy+x*s+y*c]});
+const SH=[['tail',ring(86,228,28,9,.55,10)],['leafL',ring(126,80,27,10,.5,10)],['leafR',ring(174,80,27,10,-.5,10)],['body',ring(150,170,74,70,0,18)],['scarf',ring(150,212,68,12,0,14)]];
+const FILL={ink:{},paint:{tail:'#ff8a3d',leafL:'#5cc46d',leafR:'#5cc46d',body:'#f1fbe8',scarf:'#ff8a3d'}};
+const f=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);
+const path=p=>{const n=p.length,m=i=>[(p[i][0]+p[(i+1)%n][0])/2,(p[i][1]+p[(i+1)%n][1])/2];let d='M'+f(m(n-1));for(let i=0;i<n;i++)d+='Q'+f(p[i])+' '+f(m(i));return d+'Z'};
+let manual=0;
+function drawBoil(st){
+ const a=S.amp,m=S.mode,sk=m==='sketch',INK=m==='paint'?'#2a2238':'var(--ink)';
+ const wob=(pts,k,s)=>pts.map(([x,y],i)=>[x+hsh(i*1.7+k*31.1,s)*a*2,y+hsh(i*2.3+k*17.9,s+.5)*a*2]);
+ let h=m==='paint'?'<ellipse cx="150" cy="256" rx="72" ry="10" fill="currentColor" opacity=".15"/>':'';
+ SH.forEach(([n,pts],k)=>{(sk?[0,7.3]:[0]).forEach((o,j)=>{h+=`<path d="${path(wob(pts,k,st+o))}" fill="${sk?'none':(FILL[m][n]||'var(--paper)')}" stroke="${sk?'var(--pencil)':INK}" stroke-width="${sk?1.6:3.5}" stroke-linejoin="round" opacity="${j?.55:1}"/>`})});
+ [[130,164],[170,164]].forEach(([x,y],k)=>{const dx=hsh(90+k,st)*a*.5,dy=hsh(95+k,st)*a*.5;h+=sk?`<circle cx="${x+dx}" cy="${y+dy}" r="7" fill="none" stroke="var(--pencil)" stroke-width="1.6"/>`:`<circle cx="${x+dx}" cy="${y+dy}" r="7" fill="${INK}"/>`});
+ if(m==='paint')h+=`<path d="M112 138q8-18 26-22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+ BX.innerHTML=h;
+}
+let last=-1;
+function tick(t){if(S.fps>0&&!rm.matches){const st=Math.floor(t*S.fps/1000);if(st!==last){last=st;drawBoil(st)}}requestAnimationFrame(tick)}
+const syncBoil=()=>{document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('#fps').value=String(S.fps);$('#amp').value=String(S.amp);$('#ampV').textContent=S.amp;$('#rmNote').textContent=rm.matches?'Motion is paused because your system asks for reduced motion; each change draws a new frame.':'';drawBoil(last<0?0:last)};
+document.querySelector('.modes').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;S.mode=m;save();syncBoil()});
+$('#fps').addEventListener('change',e=>{S.fps=+e.target.value;save();if(!S.fps||rm.matches)drawBoil(++manual);syncBoil()});
+$('#amp').addEventListener('input',e=>{S.amp=+e.target.value;save();$('#ampV').textContent=S.amp;if(!S.fps||rm.matches)drawBoil(++manual);else drawBoil(last<0?0:last)});
+
+/* boot */
+function boot(d){
+ if(d&&typeof d==='object'&&d.own)S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);
+ else{try{const q=JSON.parse(localStorage.getItem('drift-plan-q')||'null');if(q&&typeof q==='object')S.q=q}catch(e){}}
+ QS.forEach((_,i)=>{const el=$('#q'+(i+1));if(el&&typeof S.q['q'+(i+1)]==='string')el.value=S.q['q'+(i+1)]});
+ renderAtlas();syncBoil();requestAnimationFrame(tick);
+ hot?.snapshot?.(()=>S);
+}
+if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
