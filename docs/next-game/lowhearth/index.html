@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LOWHEARTH — the plan and a walkable previs</title>
+<meta name="claude:search" content="LOWHEARTH, the fourth-pass plan for Klarbase's big sibling: a third-person photoreal action-adventure in Unreal Engine 5.9 about Pip, a nineteen-year-old apprentice who is the last Flamekeeper. Includes a walkable three.js previs of the Northfells valley at night (Lowhearth village, the Drowned Pines, Shipbreak Strand, Deepmine, the High Pass, Stillwater, the Crown) with warmth, fuel, Husks to break, finish or warm back, the Hush level and relit Hearthfires; an Act II route simulator for which village falls, people and endings; the cast, Keepers and bosses; enemies; brands and forge slots; the $0 tool pipeline with sources; the KeeperCore data model; a 136-week roadmap; QA, risks, the debate and 20 plan checks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#0f1312;--bg2:#151a19;--card:#181e1d;--line:#2b3432;--ink:#e7e3dc;--mute:#a3aba7;--frost:#a7cbd5;--ember:#ff7a3d;--moss:#9fb38a;--bad:#e39a8b;
+ --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--frost);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(46px,9vw,100px);letter-spacing:.07em}
+h2{font-size:clamp(30px,4.2vw,42px);margin:0 0 14px}
+h3{font-size:24px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:clamp(18px,2.2vw,21px);max-width:62ch;color:var(--ink)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+header.top{padding:34px 0 18px}
+.tag{font-family:var(--serif);font-size:clamp(22px,3vw,30px);color:var(--frost);margin:6px 0 10px}
+/* previs */
+.previs{position:relative;height:clamp(360px,62vh,700px);background:#05080a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.previs canvas{display:block;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .8s}
+.previs.ready canvas{opacity:1}
+@media (prefers-reduced-motion:reduce){.previs canvas{transition:none}}
+.previs .wait,.previs .fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.previs.ready .wait{display:none}
+.previs .fail{background:#0b0f10;color:var(--ink)}
+.previs .fail[hidden]{display:none}
+.hud{position:absolute;inset:0;pointer-events:none;color:#efe9e0;font:14px/1.3 var(--sans);text-shadow:0 1px 3px #000}
+.hud-top{position:absolute;left:14px;top:12px}
+.hud-people{position:absolute;right:14px;top:12px}
+.hud-bars{position:absolute;left:14px;bottom:14px;display:grid;gap:5px}
+.hud-bars label{display:grid;grid-template-columns:58px auto;align-items:center;font-size:13px}
+.hud-bars i{display:block;width:min(150px,30vw);height:5px;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden}
+.hud-bars s{display:block;height:100%;width:100%;text-decoration:none}
+.hud-bars s[data-k=warmth]{background:var(--ember)}.hud-bars s[data-k=fuel]{background:#f1d3a8}.hud-bars s[data-k=health]{background:#cfdbdf}
+.hud-msg{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:min(560px,86%);text-align:center;font-size:15px}
+.hud-act{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;pointer-events:auto}
+.hud-act button{min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(10,14,15,.72);color:#efe9e0;font:600 14px var(--sans)}
+.hud-act button:disabled{opacity:.42}
+.hud-act kbd{font:12px var(--sans);opacity:.7;margin-left:4px}
+.hud-labels span{position:absolute;left:0;top:0;white-space:nowrap;font:600 15px var(--serif);font-size:17px;letter-spacing:.02em;color:#f3eee6}
+.hud-hint{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:13px;opacity:.8}
+.hud.walking .hud-hint{display:block}
+@media (max-width:760px){.hud-hint,.hud.walking .hud-hint{display:none}.hud-act{flex-direction:column}.hud-act kbd{display:none}.hud-msg{bottom:auto;top:38px}}
+/* controls */
+.wctl{display:grid;gap:10px;padding:14px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row>.lab{min-width:96px;font-size:14px;color:var(--mute)}
+.b{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:600 15px var(--sans);cursor:pointer}
+.b:hover{border-color:#44514e}
+.b[aria-pressed=true]{border-color:var(--frost);background:rgba(167,203,213,.13)}
+.b.fire[aria-pressed=true]{border-color:var(--ember);background:rgba(255,122,61,.15)}
+.b:disabled{opacity:.45;cursor:default}
+.b.go{border-color:var(--ember)}
+.keys{font-size:14px;color:var(--mute)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+nav.toc a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:15px}
+section{padding:44px 0 8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3+.mute{margin-top:-2px}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:92px 1fr;gap:6px 12px;font-size:15.5px}
+dt{color:var(--mute)}dd{margin:0}
+blockquote{margin:10px 0 0;padding:0 0 0 12px;border-left:2px solid var(--ember);font-family:var(--serif);font-size:21px;line-height:1.3}
+ul.plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.plain li{padding-left:16px;position:relative}
+ul.plain li::before{content:'';position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--frost)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:2px}
+.chip.you{border-color:var(--frost);color:var(--frost)}
+.chip.fire{border-color:var(--ember);color:var(--ember)}
+.chip.no{border-color:#5a4a46;color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+td a{display:inline-block;padding:10px 0;margin:-10px 0}
+@media (max-width:700px){
+ .stack thead{display:none}
+ .stack tr{display:block;border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 0;background:var(--card)}
+ .stack td{display:grid;grid-template-columns:96px 1fr;gap:10px;border:0;padding:6px 12px}
+ .stack td::before{content:attr(data-l);color:var(--mute);font-size:14px}
+}
+pre{margin:0;background:#0b0f0f;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d9e3e0}
+.code{position:relative;margin:10px 0 18px}
+.code .b{position:absolute;right:8px;top:8px}
+/* simulator */
+.sim{display:grid;gap:18px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:860px){.sim{grid-template-columns:1fr}}
+.slot{display:grid;gap:6px;margin:0 0 10px}
+.slot .row{gap:6px}
+.route{display:grid;gap:8px;margin:12px 0}
+.route div{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.route b.h{font-family:var(--serif);font-size:20px}
+.route .fell{border-color:#5a4a46}
+.sl{display:grid;grid-template-columns:1fr 56px;gap:4px 10px;align-items:center;margin:0 0 6px}
+.sl label{font-size:15px}
+.sl output{text-align:right;font-weight:700}
+.sl input{grid-column:1/-1;width:100%;height:44px;accent-color:var(--frost)}
+.big{font-family:var(--serif);font-size:64px;line-height:1}
+.meter{position:relative;height:10px;border-radius:5px;background:#26302e;margin:10px 0 4px}
+.meter s{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--frost);text-decoration:none}
+.meter i{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ember)}
+.ends{display:grid;gap:8px;margin-top:12px}
+.end{padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.end.open{border-color:var(--ember);background:rgba(255,122,61,.07)}
+.end b{font-family:var(--serif);font-size:20px}
+.brk{font-size:15px;margin:10px 0 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.brk span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+/* roadmap */
+.rm{display:flex;height:52px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:12px 0 6px}
+.rm div{display:flex;flex-direction:column;justify-content:center;padding:0 8px;font-size:13px;line-height:1.2;border-right:1px solid var(--bg);background:#1d2625;min-width:0;overflow:hidden;white-space:nowrap}
+.rm div:nth-child(3){background:#2a2522}
+.rm b{font-size:14px}
+.ok{color:var(--moss);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+footer{padding:40px 0 60px;color:var(--mute);font-size:15px;border-top:1px solid var(--line);margin-top:40px}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+</style>
+</head>
+<body>
+<header class="top wrap">
+ <h1>LOWHEARTH</h1>
+ <p class="tag" id="tagline"></p>
+ <p class="lead" id="logline"></p>
+</header>
+
+<div class="previs" id="world" aria-label="3D previs">
+ <div class="wait">Raising the valley…</div>
+ <div class="fail" id="wfail" hidden></div>
+</div>
+<div class="wrap">
+ <div class="wctl" id="wctl">
+  <div class="row"><span class="lab">Look at</span><span class="row" id="views"></span></div>
+  <div class="row"><span class="lab">Walk</span><span class="row" id="walks"></span></div>
+  <div class="row"><span class="lab">Hush</span><span class="row" id="hush"></span><span class="lab">Hearthfires</span><span class="row" id="fires"></span></div>
+  <div class="row"><button class="b go" type="button" id="night">The night the fires went out</button></div>
+  <p class="keys">A three.js previs, not final art: layout, scale, depth and the rules. Walking: click the valley, then <b>W A S D</b> or arrows, <b>Shift</b> to run, drag to look; <b>Space</b> flares the Kindle and breaks nearby Husks, <b>F</b> finishes one for fuel, <b>E</b> spends 40 fuel to warm it back into a person who walks home. On touch, tap the ground to walk.</p>
+ </div>
+ <nav class="toc" aria-label="Sections">
+  <a href="#changed">What changed</a><a href="#story">Story</a><a href="#route">Act II route</a><a href="#cast">Cast</a><a href="#world-s">World</a><a href="#foes">Enemies</a><a href="#bosses">Bosses</a><a href="#kit">Combat</a><a href="#pipe">$0 pipeline</a><a href="#tech">Data model</a><a href="#road">Roadmap</a><a href="#risk">Risks</a><a href="#debate">Debate</a><a href="#checks">Checks</a><a href="#next">Next</a>
+ </nav>
+
+ <section id="changed">
+  <h2>What changed, and why</h2>
+  <div class="two">
+   <div><ul class="plain" id="changes"></ul></div>
+   <div class="card"><h3>The honest technical director's view</h3>
+    <p>Photoreal is now the cheap part for one person: Epic gives away the world (Megascans, Megaplants), the faces (MetaHuman), the movement (the Game Animation Sample) and the light (Lumen, MegaLights). It does not give away acted characters or combat animation.</p>
+    <p class="mute">So the plan is built around that: a small cast, a companion who is a voice not a body, fireside scenes instead of running cutscenes, shared skeletons for enemies, and a cut-line that drops a whole region without breaking the story. M0 tests the character part first.</p></div>
+  </div>
+  <h3 style="margin-top:26px">Decisions</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Decision</th></tr></thead><tbody id="decisions"></tbody></table></div>
+ </section>
+
+ <section id="story">
+  <h2>Story</h2>
+  <p class="lead">Every fire Pip relights burns six years of her life. The Keepers she has to kill are the people who raised her.</p>
+  <div class="grid" id="acts"></div>
+  <div class="two" style="margin-top:18px">
+   <div><h3>Sieges: the village you protect</h3><ul class="plain" id="sieges"></ul></div>
+   <div><h3>Endings</h3><ul class="plain" id="endings"></ul></div>
+  </div>
+ </section>
+
+ <section id="route">
+  <h2>Act II: pick the order, see who you lose</h2>
+  <p class="lead">Every Act II region starts at Hush 1. Each fire you relight raises the regions you haven't reached by one. At Hush 3 the village has fallen before you arrive, so exactly one falls, and your order picks which.</p>
+  <div class="sim">
+   <div class="card">
+    <div id="slots"></div>
+    <div class="route" id="routeout" aria-live="polite"></div>
+    <h3>In the previs</h3>
+    <div class="row" id="stages"></div>
+    <p class="mute small" id="stagenote"></p>
+    <button class="b" type="button" id="seeit">Look at the valley</button>
+   </div>
+   <div class="card">
+    <div id="sliders"></div>
+    <div class="row" style="margin:6px 0 4px"><span class="lab">Mother Orla</span><span class="row" id="orla"></span></div>
+    <p class="mute small" style="margin:14px 0 0">People in Lowhearth at the Crown</p>
+    <div class="big" id="people">0</div>
+    <div class="meter" aria-hidden="true"><s id="pbar"></s><i id="pmark"></i></div>
+    <p class="mute small" id="pscale"></p>
+    <div class="brk" id="brk"></div>
+    <div class="ends" id="ends" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="cast">
+  <h2>Cast</h2>
+  <p class="lead">Five people carry the story. Every face is a MetaHuman driven by a real performance; Pip is built at five ages.</p>
+  <div class="grid" id="castlist"></div>
+ </section>
+
+ <section id="world-s">
+  <h2>The Northfells</h2>
+  <p class="lead">One home village and four open regions you return to with new fire. Stillwater and the Crown open later.</p>
+  <div class="grid" id="regions"></div>
+  <div class="two" style="margin-top:22px">
+   <div><h3>The living world</h3><ul class="plain" id="living"></ul></div>
+   <div><h3>Exploration</h3><ul class="plain" id="explore"></ul><p style="margin-top:12px"><b>Traversal.</b> <span id="traversal"></span></p></div>
+  </div>
+ </section>
+
+ <section id="foes">
+  <h2>Enemies: every Husk was somebody</h2>
+  <p class="lead">Break a Hushed enemy with light, then choose: finish it for fuel, or spend fuel to warm it back.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Enemy</th><th>Role</th><th>Tell</th><th>Counter</th><th>Was</th><th>Mercy</th></tr></thead><tbody id="enemies"></tbody></table></div>
+ </section>
+
+ <section id="bosses">
+  <h2>Bosses: the people Pip has to kill</h2>
+  <div class="grid" id="bosslist"></div>
+ </section>
+
+ <section id="kit">
+  <h2>Combat and progression</h2>
+  <div class="two">
+   <div class="card"><h3>The meters</h3><div id="meters"></div></div>
+   <div class="card"><h3>Pip pays in years</h3><p class="mute">Each Hearthfire she relights costs six years. Pick how many she has lit.</p><div class="row" id="ages"></div><p class="big" style="margin-top:12px" id="age"></p><p class="mute" id="agenote"></p></div>
+  </div>
+  <h3 style="margin-top:26px">Brands: kill a Keeper, take their fire</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Brand</th><th>From</th><th>Slot</th><th>Fuel</th><th>Does</th><th>Opens</th></tr></thead><tbody id="brands"></tbody></table></div>
+  <h3 style="margin-top:26px">Forge: tiers and slots</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Weapon</th><th>Tier</th><th>Slots</th><th>Damage</th><th>From</th></tr></thead><tbody id="forge"></tbody></table></div>
+ </section>
+
+ <section id="pipe">
+  <h2>The $0 pipeline</h2>
+  <p class="lead" id="cash"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Need</th><th>Tool</th><th>Cost</th><th>Terms</th></tr></thead><tbody id="pipeline"></tbody></table></div>
+  <p class="mute small">No generative AI in anything players see or hear. Agents help with code, tests and research only.</p>
+ </section>
+
+ <section id="tech">
+  <h2>Data model and architecture</h2>
+  <p>Rules live in <b>KeeperCore</b>, a pure C++ module with no engine world, so the same rules run in the game, in tests and in tools. Content is DataAssets.</p>
+  <div class="code"><pre id="core"></pre><button class="b" type="button" data-copy="core">Copy</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Need</th><th>Unreal 5.9 system</th></tr></thead><tbody id="arch"></tbody></table></div>
+  <h3 style="margin-top:22px">Project layout (new repository, not created yet)</h3>
+  <div class="code"><pre id="layout"></pre><button class="b" type="button" data-copy="layout">Copy</button></div>
+ </section>
+
+ <section id="road">
+  <h2>Roadmap</h2>
+  <p class="lead" id="roadlead"></p>
+  <div class="rm" id="rmbar" aria-hidden="true"></div>
+  <div class="grid" id="milestones" style="margin-top:14px"></div>
+  <div class="card" style="margin-top:14px"><h3>The cut-line</h3><p id="cutline" style="margin:0"></p></div>
+  <div class="two" style="margin-top:22px">
+   <div><h3>Budgets</h3><ul class="plain" id="budgets"></ul></div>
+   <div><h3>Verification and QA</h3><ul class="plain" id="qa"></ul></div>
+  </div>
+ </section>
+
+ <section id="risk">
+  <h2>Top risks</h2>
+  <div class="grid" id="risks"></div>
+ </section>
+
+ <section id="debate">
+  <h2>The debate: what won, what was cut</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Won</th><th>Cut</th><th>Why</th></tr></thead><tbody id="debates"></tbody></table></div>
+ </section>
+
+ <section id="checks">
+  <h2>Plan checks</h2>
+  <p class="lead" id="checklead"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody id="checklist"></tbody></table></div>
+ </section>
+
+ <section id="next">
+  <h2>Next</h2>
+  <ul class="plain">
+   <li>Pip is written as a young woman. Say if you want otherwise before M0 casts her.</li>
+   <li>Check the PC: 32–64 GB RAM, an RTX 3060 12 GB or better, 1–2 TB SSD.</li>
+   <li>Say the word to start M0 in a new repository, <b>lowhearth</b>: six weeks to a two-minute night walk through Lowhearth with Pip as a MetaHuman.</li>
+  </ul>
+ </section>
+</div>
+<footer><div class="wrap">Planning only, fourth pass, <span id="date"></span>. The previs is three.js built entirely from code; final art is Megascans, MetaHumans and performance capture in Unreal. The full plan is <code>docs/next-game/PLAN.md</code>.</div></footer>
+
+<script src="data.js"></script>
+<script src="checks.js"></script>
+<script>
+{
+const D=window.LH,CK=window.LH_CHECKS,hot=window.claude?.hot;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=matchMedia('(prefers-reduced-motion: reduce)');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const R=id=>D.regions.find(r=>r.id===id),B=id=>D.bosses.find(b=>b.id===id),BR=id=>D.brands.find(b=>b.id===id);
+const P=D.population,M=D.meters;
+const MID=D.regions.filter(r=>r.act===2&&r.settlement).map(r=>r.id);
+const FIRES=D.regions.filter(r=>r.shrine).map(r=>r.id);
+const DEF={order:[...MID],warm:10,explored:20,mercy:15,towers:1,tam:2,orla:'spare',stage:0,fires:0};
+let S=JSON.parse(JSON.stringify(DEF));
+const save=()=>hot?.snapshot?.(()=>S);
+const td=(l,v,raw)=>`<td data-l="${esc(l)}">${raw?v:esc(v)}</td>`;
+
+$('#tagline').textContent=D.tagline;$('#logline').textContent=D.logline;$('#date').textContent=D.date;
+
+/* ---------- the previs bridge (world.js is a module that may fail; the page works without it) */
+const host=$('#world');let W=null,WS=null;
+const SHORTV=[['valley','The valley'],['lowhearth','Lowhearth'],['pines','Drowned Pines'],['strand','Shipbreak Strand'],['deepmine','Deepmine'],['pass','High Pass'],['stillwater','Stillwater'],['crown','The Crown']];
+$('#views').innerHTML=SHORTV.map(([id,n])=>`<button class="b" type="button" data-view="${id}" disabled>${esc(n)}</button>`).join('');
+$('#walks').innerHTML=`<button class="b" type="button" data-walkon disabled>Walk as Pip</button>`+['lowhearth','pines','strand','pass'].map(id=>`<button class="b" type="button" data-travel="${id}" disabled>In ${esc(R(id).name.replace(/^The /,'the '))}</button>`).join('');
+$('#hush').innerHTML=[0,1,2,3].map(n=>`<button class="b" type="button" data-hush="${n}" aria-pressed="false" disabled aria-label="Hush ${n}">${n}</button>`).join('');
+$('#fires').innerHTML=FIRES.map(id=>`<button class="b fire" type="button" data-fire="${id}" aria-pressed="false" disabled>${esc(R(id).name.replace(/^The /,''))}</button>`).join('');
+const show=()=>{if(host.getBoundingClientRect().top<0||host.getBoundingClientRect().bottom>innerHeight)host.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'center'});};
+function syncWorld(st){WS=st;if(!st)return;
+ $$('[data-hush]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hush===st.hush)));
+ $$('[data-fire]').forEach(b=>b.setAttribute('aria-pressed',String(!!st.lit[b.dataset.fire])));
+ $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===st.view)));
+ $('[data-walkon]').setAttribute('aria-pressed',String(st.view==='walk'));}
+host.addEventListener('lhworld',e=>syncWorld(e.detail));
+host.addEventListener('lhready',()=>{W=window.LHW;$$('#wctl button,[data-show],[data-walk]').forEach(b=>b.disabled=false);syncWorld(W.state());if(S.stage)applyStage(false);});
+host.addEventListener('lhfail',e=>{const f=$('#wfail');f.hidden=false;f.innerHTML=`<div><p><b>This browser couldn't start the 3D previs.</b></p><p class="mute">${esc(e.detail)}</p><p class="mute">Everything below still works.</p></div>`;$('.previs .wait').style.display='none';});
+$('#wctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!W)return;
+ if(b.dataset.view)W.view(b.dataset.view);
+ else if(b.hasAttribute('data-walkon'))W.view('walk');
+ else if(b.dataset.travel)W.travel(b.dataset.travel);
+ else if(b.dataset.hush)W.setHush(+b.dataset.hush);
+ else if(b.dataset.fire)W.setLit(b.dataset.fire,!WS?.lit[b.dataset.fire]);
+ else if(b.id==='night')W.night();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-show],[data-walk]');if(!b||!W)return;show();if(b.dataset.show)W.view(b.dataset.show);else W.travel(b.dataset.walk);});
+
+/* ---------- what changed */
+$('#changes').innerHTML=D.changed.map(c=>`<li>${esc(c)}</li>`).join('');
+$('#decisions').innerHTML=D.decisions.map(d=>`<tr>${td('Question',`<b>${esc(d.k)}</b>${d.ask?'<span class="chip you">your call</span>':''}`,1)}${td('Decision',d.v)}</tr>`).join('');
+
+/* ---------- story */
+$('#acts').innerHTML=D.acts.map(a=>`<div class="card"><h3>${esc(a.name)}</h3><p class="mute small">${esc(a.where)} · about ${a.mins} minutes</p><p style="margin:0">${esc(a.beats)}</p></div>`).join('');
+$('#sieges').innerHTML=D.sieges.map(s=>`<li><b>${esc(s.name)}</b> <span class="mute">(${esc(s.when)})</span>. ${esc(s.what)}</li>`).join('')+`<li class="mute">Each siege costs up to ${P.siegeLoss} people; every watchtower you build saves ${P.towerSaves} (up to ${P.towersMax}).</li>`;
+$('#endings').innerHTML=D.endings.map(e=>`<li><b>${esc(e.name)}</b> <span class="mute">${esc(e.needs)}</span> ${esc(e.text)}</li>`).join('');
+
+/* ---------- Act II route simulator (same rules as check-plan.mjs) */
+const SL=[['warm','Warmed back from the fallen village',0,D.hush.warmBackMax],['explored','Survivors found exploring',0,P.explored],['mercy','Husks warmed back in the field',0,P.mercyField],['towers','Watchtowers built',0,P.towersMax],['tam',"Tam's lessons learned",0,3]];
+$('#sliders').innerHTML=SL.map(([k,l,a,b])=>`<div class="sl"><label for="s-${k}">${esc(l)}</label><output id="o-${k}" for="s-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="1" data-k="${k}"></div>`).join('');
+$('#orla').innerHTML=[['spare','Spare her'],['kill','Kill her']].map(([v,l])=>`<button class="b" type="button" data-orla="${v}">${l}</button>`).join('');
+const ORD=['First','Second','Third'];
+function route(){
+ const arr=S.order.map((id,i)=>({id,hush:D.hush.start+i*D.hush.risePerFire}));
+ arr.forEach(a=>a.fallen=a.hush>=D.hush.falls);return arr;}
+function people(){
+ const rt=route(),fallen=rt.find(a=>a.fallen),loss=Math.max(0,P.siegeLoss-P.towerSaves*S.towers)*P.sieges;
+ const rows=[['Lowhearth at the start',P.start],[`${R('pines').settlement.name} (Act I)`,R('pines').settlement.people]];
+ rt.filter(a=>!a.fallen).forEach(a=>rows.push([`${R(a.id).settlement.name}, reached at Hush ${a.hush}`,R(a.id).settlement.people]));
+ rows.push([`Warmed back from ${R(fallen.id).settlement.name}`,S.warm],['Found exploring',S.explored],['Warmed back in the field',S.mercy],["Orla's congregation",S.orla==='spare'?P.orla:0],[`Lost in ${P.sieges} sieges`,-loss]);
+ return {rows,total:sum(rows.map(r=>r[1])),fallen};}
+function renderRoute(){
+ $('#slots').innerHTML=ORD.map((o,i)=>`<div class="slot"><span class="mute small">${o} Act II region</span><div class="row" role="group" aria-label="${o} region">${MID.map(id=>`<button class="b" type="button" data-slot="${i}" data-id="${id}" aria-pressed="${S.order[i]===id}">${esc(R(id).name.replace(/^The /,''))}</button>`).join('')}</div></div>`).join('');
+ const rt=route();
+ $('#routeout').innerHTML=rt.map(a=>{const r=R(a.id),s=r.settlement;return `<div class="${a.fallen?'fell':''}"><b class="h">Hush ${a.hush}</b><span>${a.fallen?`<b>${esc(s.name)} has fallen</b> before you arrive. ${s.named?esc(s.named)+' is one of the Hushed. ':''}Up to ${D.hush.warmBackMax} can be warmed back.`:`<b>${esc(s.name)}</b> still stands: ${s.people} people.${s.named?' '+esc(s.named)+' is among them.':''}`} Keeper: ${esc(B(r.keeper).name)}.</span></div>`;}).join('');
+ for(const [k] of SL){$('#s-'+k).value=S[k];$('#o-'+k).textContent=S[k];}
+ $$('[data-orla]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.orla===S.orla)));
+ const p=people();
+ $('#people').textContent=p.total;
+ const minP=CK?.popMin??315,maxP=CK?.popMax??500,need=D.endings.find(e=>e.id==='hundred').minPeople;
+ $('#pbar').style.width=Math.max(0,Math.min(100,p.total/maxP*100))+'%';$('#pmark').style.left=(need/maxP*100)+'%';
+ $('#pscale').textContent=`${minP} on the critical path, ${maxP} at most. The line marks ${need}.`;
+ $('#brk').innerHTML=p.rows.map(([l,v])=>`<span>${esc(l)}</span><span>${v>0?'+':''}${v}</span>`).join('');
+ $('#ends').innerHTML=D.endings.map(e=>{let open=true,why='Always open.';
+  if(e.minPeople){open=p.total>=e.minPeople&&S.tam>=e.tam;why=open?`${p.total} people and all ${e.tam} of Tam's lessons.`:[p.total<e.minPeople?`${e.minPeople-p.total} more people`:'',S.tam<e.tam?`${e.tam-S.tam} more of Tam's lessons`:''].filter(Boolean).join(' and ')+' needed.';}
+  if(e.orla){open=S.orla==='spare';why=open?'Orla lives, and stands with you at the Crown.':'Orla is dead.';}
+  return `<div class="end${open?' open':''}"><b>${esc(e.name)}</b><span class="chip ${open?'fire':'no'}">${open?'open':'closed'}</span><br><span class="small mute">${esc(why)}</span></div>`;}).join('');
+ renderStages();}
+const STAGEN=['Before','After the Pines','After the 1st','After the 2nd','After the 3rd'];
+function stageFires(){return ['pines',...S.order].slice(0,S.stage);}
+function renderStages(){
+ $('#stages').innerHTML=STAGEN.map((n,i)=>`<button class="b" type="button" data-stage="${i}" aria-pressed="${S.stage===i}">${n}</button>`).join('');
+ const lit=stageFires(),next=S.stage===0?null:S.order[S.stage-1];
+ const hush=S.stage>=4?0:S.stage===0?D.hush.start:D.hush.start+(S.stage-1);
+ const age=M.years.start+lit.length*M.years.perHearthfire;
+ $('#stagenote').textContent=S.stage===0?`Nothing lit. The Pines wait at Hush ${D.hush.start}. Pip is ${M.years.start}.`:
+  `${lit.map(id=>R(id).name).join(', ')} lit. ${S.stage<4?`The next region is at Hush ${hush}.`:'Only the Crown is left.'} Pip is ${M.years.start} and looks ${age}.`;}
+function applyStage(look){if(!W)return;const lit=stageFires();FIRES.forEach(id=>W.setLit(id,lit.includes(id)));
+ W.setHush(S.stage>=4?0:S.stage===0?D.hush.start:D.hush.start+(S.stage-1));if(look){show();W.view('valley');}}
+$('#route').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.slot){const i=+b.dataset.slot,j=S.order.indexOf(b.dataset.id);[S.order[i],S.order[j]]=[S.order[j],S.order[i]];}
+ else if(b.dataset.orla)S.orla=b.dataset.orla;
+ else if(b.dataset.stage){S.stage=+b.dataset.stage;applyStage(false);}
+ else if(b.id==='seeit'){applyStage(true);return;}
+ else return;
+ renderRoute();save();
+ const f=document.querySelector(`[data-slot="${b.dataset.slot}"][data-id="${b.dataset.id}"],[data-stage="${b.dataset.stage}"],[data-orla="${b.dataset.orla}"]`);f?.focus();});
+$('#sliders').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=+e.target.value;renderRoute();save();});
+
+/* ---------- cast */
+$('#castlist').innerHTML=D.cast.map(c=>`<div class="card"><h3>${esc(c.name)}</h3><p class="mute small">${esc(c.age)} · ${esc(c.role)}</p><blockquote>${esc(c.line)}</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Wound</dt><dd>${esc(c.wound)}</dd><dt>Secret</dt><dd>${esc(c.secret)}</dd><dt>Arc</dt><dd>${esc(c.arc)}</dd><dt>Made</dt><dd>${esc(c.made)}</dd></dl></div>`).join('');
+
+/* ---------- world */
+const brandName=id=>BR(id)?.name??id;
+$('#regions').innerHTML=D.regions.map(r=>{const k=r.keeper&&B(r.keeper),s=r.settlement;
+ return `<div class="card"><h3>${esc(r.name)}</h3><p class="mute small">${r.act?`Act ${['','I','II','III'][r.act]}`:'The hub'}${k?` · ${esc(k.name)}, ${esc(k.title)}`:''}</p><p>${esc(r.what)}</p><dl>${s?`<dt>Village</dt><dd>${esc(s.name)}, ${s.people} people${s.named?` (${esc(s.named)})`:''}</dd>`:''}${r.mini?`<dt>Mini-boss</dt><dd>${esc(r.mini)}</dd>`:''}${r.critical?.length?`<dt>Needs</dt><dd>${r.critical.map(brandName).join(', ')}</dd>`:''}${r.optional?.length?`<dt>Come back</dt><dd>${r.optional.map(([b,t])=>`${esc(t)} <span class="mute">(${esc(brandName(b))})</span>`).join('<br>')}</dd>`:''}<dt>Look</dt><dd class="mute">${esc(r.ref)}</dd></dl><div class="acts"><button class="b" type="button" data-show="${r.id}" disabled>Show in previs</button>${['stillwater','crown'].includes(r.id)?'':`<button class="b" type="button" data-walk="${r.id}" disabled>Walk here</button>`}</div></div>`;}).join('');
+$('#living').innerHTML=D.living.map(x=>`<li><b>${esc(x.k)}.</b> ${esc(x.v)}</li>`).join('');
+$('#explore').innerHTML=D.explore.map(x=>`<li><b>${esc(x.k)}.</b> ${esc(x.v)}</li>`).join('');
+$('#traversal').textContent=D.traversal;
+
+/* ---------- enemies, bosses */
+$('#enemies').innerHTML=D.enemies.map(e=>`<tr>${td('Enemy',`<b>${esc(e.name)}</b><br><span class="mute small">${esc(e.faction)}</span>`,1)}${td('Role',e.role)}${td('Tell',e.tell)}${td('Counter',e.counter)}${td('Was',e.was)}${td('Mercy',e.mercy?'<span class="chip fire">can be warmed back</span>':'<span class="chip">no</span>',1)}</tr>`).join('');
+$('#bosslist').innerHTML=D.bosses.map(b=>`<div class="card"><h3>${esc(b.name)}, ${esc(b.title)}</h3><p class="mute small">${esc(R(b.region).name)} · ${b.reward==='ending'?'decides the ending':b.choice?'spare or kill':`gives ${esc(brandName(b.reward))}`}</p><dl><dt>Was</dt><dd>${esc(b.was)}</dd><dt>Became</dt><dd>${esc(b.became)}</dd><dt>Arena</dt><dd>${esc(b.arena)}</dd><dt>Phases</dt><dd>${b.phases.map((p,i)=>`${i+1}. ${esc(p)}`).join('<br>')}</dd></dl><blockquote>${esc(b.line)}</blockquote></div>`).join('');
+
+/* ---------- kit */
+const dr=M.warmth.drain;
+$('#meters').innerHTML=`<dl><dt>Warmth</dt><dd>${M.warmth.max}. Outside light it drains ${dr.join(' / ')} a second by Hush level: ${dr.map((d,i)=>d?`${Math.round(M.warmth.max/d)} s`:'never').join(', ')} to freezing. A fire refills ${M.warmth.byFire} a second. Empty costs ${M.warmth.emptyHurts} health a second.</dd><dt>Fuel</dt><dd>${M.fuel.max} (${M.fuel.maxUpgraded} upgraded). A flare costs ${M.fuel.flare}; warming a Husk back costs ${M.fuel.mercy}; a kill pays +${M.fuel.killHushed}.</dd><dt>Health</dt><dd>${M.health}.</dd><dt>Years</dt><dd>Pip starts at ${M.years.start}. Each Hearthfire costs ${M.years.perHearthfire}.</dd></dl>`;
+$('#ages').innerHTML=[0,1,2,3,4].map(n=>`<button class="b" type="button" data-fires="${n}" aria-pressed="false" aria-label="${n} Hearthfires lit">${n}</button>`).join('');
+function renderAge(){$$('[data-fires]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fires===S.fires)));const a=M.years.start+S.fires*M.years.perHearthfire;
+ $('#age').textContent=S.fires?`looks ${a}`:`${M.years.start}`;$('#agenote').textContent=S.fires?`She is still ${M.years.start}. ${S.fires} fire${S.fires>1?'s':''} lit; her MetaHuman moves to the next of five ages.`:'Nothing lit yet.';}
+$('#ages').addEventListener('click',e=>{const b=e.target.closest('[data-fires]');if(!b)return;S.fires=+b.dataset.fires;renderAge();save();});
+$('#brands').innerHTML=D.brands.map(b=>`<tr>${td('Brand',`<b>${esc(b.name)}</b>`,1)}${td('From',B(b.from).name)}${td('Slot',b.slot)}${td('Fuel',b.fuel||'—')}${td('Does',b.does)}${td('Opens',b.opens)}</tr>`).join('');
+$('#forge').innerHTML=D.forge.map(f=>`<tr>${td('Weapon',f.weapon)}${td('Tier',`<b>${esc(f.tier)}</b>`,1)}${td('Slots',f.slots)}${td('Damage','×'+f.mul)}${td('From',f.from)}</tr>`).join('');
+
+/* ---------- pipeline */
+const cash=sum(D.pipeline.map(p=>+p.cost.replace(/\D/g,'')));
+$('#cash').textContent=`${D.pipeline.length} tools and asset sources. Cash out: $${cash}, Steam's fee, recouped after $1,000 in sales. Checked ${D.date}.`;
+$('#pipeline').innerHTML=D.pipeline.map(p=>`<tr>${td('Need',`<b>${esc(p.what)}</b>`,1)}${td('Tool',p.src?`<a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.tool)}</a>`:esc(p.tool),1)}${td('Cost',p.cost)}${td('Terms',p.note)}</tr>`).join('');
+
+/* ---------- tech */
+$('#core').textContent=`// KeeperCore — pure rules (no engine world). Tested by Automation Spec.
+enum class EHush : uint8 { Calm, Low, Deep, Fallen };            // 0..3; drives fog, tables, sound
+struct FMeters  { float Health = 100, Warmth = 100, Fuel = 100, FuelMax = 100; int32 Years = 19; };
+struct FRegion  { FName Id; EHush Hush; bool bHearthLit, bSettlementFallen; int32 SurvivorsFound; };
+struct FVillage { int32 People = 200; int32 Towers = 0; TSet<FName> Buildings; };
+struct FChoices { bool bOrlaSpared = false; int32 TamLessons = 0, MercyField = 0, WarmedFallen = 0; };
+struct FKeeperSave {
+  int32 Version = 1;                 // every older version loads through a tested migration
+  FMeters Pip; TArray<FName> Brands; TMap<FName, int32> BrandRank;
+  TMap<FName, int32> WeaponTier;     // Hatchet 0..3, Kindle 0..2
+  TArray<FRegion> Regions; TArray<FName> ActIIOrder;
+  FVillage Village; FChoices Choices;
+};
+namespace Keeper {
+  void   RelightHearthfire(FKeeperSave&, FName Region);  // pays years, raises Hush elsewhere, marks falls
+  float  WarmthDrain(EHush, bool bInLight);              // 0/1/2/3 per second outside light
+  bool   CanWarmBack(const FMeters&, int32 MercyCost);  // fuel >= 40
+  TArray<FName> OpenEndings(const FKeeperSave&);        // Lone always; Hundred (>=400 & Tam 3); Cold (Orla)
+}`;
+$('#layout').textContent=`Lowhearth/                      UE 5.9 project
+  Source/KeeperCore/            pure rules + Automation Spec tests (no engine world)
+  Source/Lowhearth/             GAS abilities, attribute sets, StateTree tasks, world-state subsystem, sieges
+  Content/Data/                 DataAssets: enemies, bosses, brands, weapons, regions, cast, endings
+  Content/Regions/              World Partition maps: Lowhearth + one per region
+  Content/Characters/           MetaHumans (Pip x5 ages, cast), shared enemy rigs
+  Content/Audio/                MetaSounds, stems, dialogue
+  Tests/                        functional-test maps per boss, Gauntlet perf routes
+  Tools/check-plan.mjs          the design checks (ported from docs/next-game/lowhearth/)`;
+const ARCH=[['Combat, abilities, meters','Gameplay Ability System: abilities for Kindle, hatchet and brands; AttributeSets for Health, Warmth, Fuel, Poise, Burn, Break'],['Movement','Motion Matching with the Chooser (from the Game Animation Sample); Motion Warping for attacks and climbs'],['Enemy AI','StateTree, Smart Objects (villagers, sieges), EQS for flanking'],['Big places','World Partition; Data Layers per Hush level and thaw state'],['Building regions','PCG with Megascans and Megaplants'],['Light','Lumen, MegaLights for every torch and window, Exponential Height Fog'],['Materials','Substrate (wet, frost and soot layers), virtual textures'],['Fire, snow, Hush','Niagara (Niagara Fluids for set pieces)'],['Faces','MetaHuman Creator and MetaHuman Animator'],['Sound','MetaSounds: the Hush ducks sound, fire, adaptive music stems'],['Input and UI','Enhanced Input, CommonUI']];
+$('#arch').innerHTML=ARCH.map(([a,b])=>`<tr>${td('Need',`<b>${esc(a)}</b>`,1)}${td('System',b)}</tr>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$('#'+b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch{const r=document.createRange();r.selectNodeContents($('#'+b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';}
+ setTimeout(()=>b.textContent='Copy',1600);});
+
+/* ---------- roadmap */
+const day=w=>{const d=new Date(D.start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+w*7);return d.toISOString().slice(0,10);};
+const weeks=sum(D.roadmap.map(m=>m.weeks));let acc=0;
+const RM=D.roadmap.map(m=>{const a=acc;acc+=m.weeks;return {...m,from:day(a),to:day(acc)};});
+$('#roadlead').textContent=`${weeks} weeks full time from ${D.start}. Demo ${RM[2].to}, launch ${RM[4].to}.`;
+$('#rmbar').innerHTML=RM.map(m=>`<div style="flex:${m.weeks}"><b>${m.id}</b><span>${m.weeks} wk</span></div>`).join('');
+$('#milestones').innerHTML=RM.map(m=>`<div class="card"><h3>${m.id} ${esc(m.name)}</h3><p class="mute small">${m.weeks} weeks · ${m.from} to ${m.to}${m.id==='M2'?' · the demo':''}</p><p>${esc(m.goal)}</p><p class="small" style="margin:0"><b>Done when:</b> ${esc(m.exit)}</p></div>`).join('');
+$('#cutline').textContent=D.cutline;
+const BG=D.budgets;
+$('#budgets').innerHTML=[`${BG.fps} fps at ${BG.res}`,`Steam Deck: ${BG.deck}`,`${BG.vram} GB of VRAM`,`Install under ${BG.installGB} GB`,`Loads under ${BG.loadS} s`].map(x=>`<li>${esc(x)}</li>`).join('');
+$('#qa').innerHTML=D.qa.map(x=>`<li><b>${esc(x.k)}.</b> ${esc(x.v)}</li>`).join('');
+
+/* ---------- risks, debate, checks */
+$('#risks').innerHTML=D.risks.map((r,i)=>`<div class="card"><h3>${i+1}. ${esc(r.k)}</h3><p>${esc(r.v)}</p><dl><dt>Mitigation</dt><dd>${esc(r.fix)}</dd><dt>Tripwire</dt><dd>${esc(r.trip)}</dd></dl></div>`).join('');
+$('#debates').innerHTML=D.debate.map(d=>`<tr>${td('Question',`<b>${esc(d.q)}</b>`,1)}${td('Won',d.won)}${td('Cut',d.cut)}${td('Why',d.why)}</tr>`).join('');
+if(CK){const ok=CK.results.filter(r=>r.ok).length;
+ $('#checklead').textContent=`${ok} of ${CK.results.length} pass. check-plan.mjs recomputes every number on this page from data.js and checks PLAN.md says the same; last run ${CK.run}.`;
+ $('#checklist').innerHTML=CK.results.map(r=>`<tr>${td('Check',`<b>${esc(r.name)}</b>`,1)}${td('Result',r.ok?'<span class="ok">pass</span>':'<span class="bad">fail</span>',1)}${td('Detail',r.detail)}</tr>`).join('');}
+
+/* ---------- boot */
+function boot(d){
+ if(d&&typeof d==='object'&&Array.isArray(d.order)&&d.order.length===MID.length&&MID.every(id=>d.order.includes(id)))S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);
+ renderRoute();renderAge();save();}
+if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
+}
+</script>
+<script type="module">
+const host = document.getElementById('world');
+const fail = why => host.dispatchEvent(new CustomEvent('lhfail', { detail: why }));
+const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+if (!gl) fail('WebGL 2 is off or unavailable here.');
+else {
+  try {
+    const { createWorld } = await import('./world.js');
+    window.LHW = createWorld(host);
+    host.dispatchEvent(new CustomEvent('lhready'));
+  } catch (e) { console.error(e); fail('The 3D libraries did not load (' + (e && e.message || e) + ').'); }
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 # Next game — research notes (2026-12-25)
 
+> **Fourth pass (2026-12-27):** sections A–G were written for the 2.5D DRIFT plan. The game is now LOWHEARTH,
+> photoreal 3D in Unreal; [§H](#h-fourth-pass-the-reset-to-photoreal-3d-2026-12-27) governs wherever it disagrees.
+>
 > Evidence behind [`PLAN.md`](PLAN.md). Four research agents ran in parallel; this file keeps
 > their findings, compressed, with sources. **UNVERIFIED** = from secondary sources or search
 > snippets only (several vendor sites — godotengine.org, fmod.com, elevenlabs.io, suno.com — were
@@ -308,3 +311,71 @@ memories and 60 one-line keepsakes replace 60 lore Pages.
 stays funny; memories are short and playable) and whether the open middle confuses first-time players
 (mitigation: Sol hints at one key per isle; the sky map shows each isle's stage and frost). Both go on the M2
 slice checklist.
+
+---
+
+## H. Fourth pass: the reset to photoreal 3D (2026-12-27)
+
+> The founder's verdict on the third pass (paraphrased): it still feels like an isle-illumination game; where are
+> the dynamism, the exploration and a mesmerising world? The light and motion effects are cheap; the look is
+> cartoonish; the blank smiling characters carry nothing. Start again: proper 3D, a photoreal world with depth,
+> rich characters and story, enemies and bosses worth killing. Keep one thing: Pip as the last Flamekeeper.
+>
+> Answers to the follow-up questions: **solo, with no money**; **open regions around a hub**; **Pip is an
+> apprentice forced to lead**; **a browser 3D previs now**, final look judged in the engine.
+
+### H.1 What changed in the evidence
+
+The second and third passes priced photoreal 3D as out of reach for one person. That stopped being true in 2026:
+the world, the faces, the movement and the light are now free for a game under $1M, and the remaining cost is
+acted characters and combat animation.
+
+| Fact (checked 2026-12-27/28) | Source |
+|---|---|
+| **Unreal Engine 5.9** released 10 December 2026, the last major UE5 release; adds Unreal MCP and Unreal Assistant for agents, Unreal Canvas generation, an experimental web target and Gaussian splats; UE6 Early Access planned for 2027. *Correction: the first draft of this pass said 5.8 was the last; it is 5.9, and PLAN.md now targets 5.9.* | [Epic](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available), [80.lv](https://80.lv/articles/unreal-engine-5-9-is-here-with-ai-tools-browser-builds-new-license), [3dart](https://www.3dart.it/en/unreal-engine-5-9-ai-agents-canvas-web-new-eula/) |
+| The 5.9 EULA lets developers publish engine source and modified engines; the royalty stays 5% of gross above $1M per product, Epic Games Store sales exempt | [GamingOnLinux](https://www.gamingonlinux.com/2026/12/epic-games-get-more-generous-with-the-new-unreal-engine-5-9-eula/), [FAQ](https://www.unrealengine.com/en-US/faq), [licence](https://www.unrealengine.com/en-US/license) |
+| UE6: Early Access targeted for the end of 2027, full release around mid-2029 (secondary reports of Epic's roadmap) | [Lowyat](https://www.lowyat.net/2026/396170/unreal-engine-6-early-access-release-end-2027-full-release-by-mid-2029/), [GameStar](https://www.gamestar.de/artikel/unreal-engine-6-early-access-2027-roadmap,3454807.html) |
+| MegaLights production-ready since 5.8 | [Epic, 5.8](https://www.unrealengine.com/en-US/news/unreal-engine-5-8-is-now-available) |
+| **Quixel Megascans free again on Fab since November 2026**, Fab Standard Licence, commercial use; Megaplants (procedural vegetation, UE 5.7+) free | [CG Channel](https://www.cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time), [Digital Production](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again) |
+| MetaHuman free under $1M revenue as part of the UE licence; MetaHuman Animator works from a mono webcam or phone (5.6+), real-time capture through Live Link Face (5.7) | [licence](https://www.metahuman.com/en-US/license), [MetaHuman 5.6 news](https://www.metahuman.com/news/metahuman-leaves-early-access-with-a-feature-packed-new-release) |
+| Game Animation Sample: 500+ motion-matched animations, free, Unreal-only, commercial use | [Epic](https://www.unrealengine.com/blog/game-animation-sample) |
+| Paragon assets: free, Unreal-only | [Epic](https://www.unrealengine.com/en-US/paragon) |
+| FreeMoCap: open-source (AGPL) markerless capture from webcams | [PyPI](https://pypi.org/project/freemocap/) |
+| Sonniss GDC 2026 bundle: 7.47 GB royalty-free; read the licence (earlier bundles barred AI training) | [rekkerd.org](https://rekkerd.org/sonniss-releases-gdc-2026-game-audio-bundle/) |
+| Steam Direct: $100 per app, recouped after $1,000 adjusted gross | [Steamworks](https://partner.steamgames.com/doc/gettingstarted/appfee) |
+| Steam's AI disclosure covers AI content players consume, not efficiency tools behind the scenes | [PC Gamer](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/) |
+| "Lowhearth": no game by that name turned up in a search on 2026-12-27; trademark check before the Steam page | — |
+
+### H.2 Solo precedents (the world part works; the character part is unproven)
+
+| Game | What it shows | Source |
+|---|---|---|
+| Bright Memory (one developer, Unreal; about 80% of the scenery from Quixel; an Epic MegaGrant) | Photoreal scenery is reachable solo; reviews fault story and length, not the look | [SCMP](https://www.scmp.com/abacus/games/article/3084804/how-one-man-built-xbox-series-x-standout-bright-memory-infinite), [NME](https://www.nme.com/reviews/bright-memory-infinite-review-a-solo-developers-aaa-calling-card-but-little-else-3092210) |
+| Lushfoil Photography Sim (solo, UE5) | A photoreal world built by one person from scans | [Epic interview](https://www.unrealengine.com/developer-interviews/solo-dev-uses-ue5-to-bring-vision-for-lushfoil-photography-sim-into-focus) |
+| The Axis Unseen (solo, UE5, October 2024) | A solo open-world action game with creatures to hunt; reviewed as solid, not polished | [Epic interview](https://www.unrealengine.com/developer-interviews/ue5-powers-solo-dev-as-heavy-metal-horror-and-hunting-converge-in-the-axis-unseen), [Steam](https://store.steampowered.com/app/1807810/The_Axis_Unseen/) |
+
+None of the three carries an acted cast. That is why the plan keeps the cast to five, makes the companion a
+voice, stages story at firesides and tests a MetaHuman performance in M0 before anything else.
+
+### H.3 The debate, fourth pass
+
+| Question | Options argued | Deciding argument | Winner | Cut |
+|---|---|---|---|---|
+| Engine | Unreal 5.9 · Unity 6 HDRP · Godot 4 | Megascans, MetaHuman Animator, motion matching, Lumen and MegaLights are native to Unreal and free; Godot can import MetaHumans and Fab assets but has none of the rest | **Unreal 5.9, stay on it to launch** | Godot, Unity, moving to UE6 mid-game |
+| Look | stylised 3D · photoreal | The founder asked for photoreal, and it is now the cheap part (free scans and faces). Stylised would need an art team | **Photoreal, night-lit** | cartoon, hand-drawn, pastel |
+| World shape | linear levels · full open world · open regions around a hub | A full open world is three times the content; linear reads as "not driven". Four regions around a village you defend, revisited with new fire, gives exploration and a home | **Four open regions + Lowhearth** | the isles, the open world |
+| What makes it dynamic | scripted events · a timer · a world clock driven by your choices | The Hush clock makes order matter without a timer: each fire raises the Hush elsewhere and one village falls, and you pick which (checked for every order by `check-plan.mjs`) | **The Hush clock** | timers, isle stages |
+| Enemies worth killing | monsters · people | Every Husk was a villager; Break, then Kill (fuel) or Mercy (40 fuel, they walk home). Killing has a price and a reason | **People, with Kill or Mercy** | faceless frost creatures |
+| Bosses | creatures · the Keepers who raised Pip | Bosses the player knew carry the story; one human (Orla) who might be right adds the choice | **Six people** | isle beasts |
+| Pip | chosen one · veteran · apprentice forced to lead | The founder's pick; it gives the arc (obey → choose → refuse to burn alone) and a reason she is out of her depth | **Apprentice, 19, ages six years per fire** | the sprout spirit |
+| Companion | a body · a voice | A body needs pathing, combat AI and hundreds of animations; Ansgar as a voice in the Kindle costs a microphone | **A voice** | a walking companion |
+| Capture | buy mocap · webcam capture · generated animation | MetaHuman Animator and FreeMoCap are capture of a real performance, free; generated animation breaks the no-gen-AI line | **Webcam and phone capture** | paid mocap, generated motion |
+| Agents | none · dev-time only · content generation | Agents speed code, tests and editor batch work (Unreal MCP); anything players see or hear stays human-made | **Dev-time only** | Unreal Canvas and other generators for shipped content |
+| Previs now | concept paintings · a browser 3D previs · start in Unreal | The founder chose browser previs; it is honest about layout, scale and rules, and says plainly it is not the final look | **three.js previs, labelled as previs** | painted concepts that promise a look |
+
+### H.4 Not yet known
+- Whether one person can act and clean five MetaHuman performances to a standard players accept (M0 tests it:
+  "3 of 5 strangers call it real").
+- Whether combat built on free animations feels weighty (M1 gate: 10 players on feel).
+- The founder's hardware (PLAN §1.2); Megascans scenes need 32 GB+ RAM and a 12 GB GPU to work comfortably.
+
